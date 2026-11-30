@@ -30,50 +30,82 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100dvh;
+      height: 100dvh;
       font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
       background: #f5ebd1;
       color: var(--dark);
-      overflow-x: hidden;
+      overflow: hidden;
+    }
+
+    @media (max-height: 500px) {
+      html, body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
     }
 
     .page-wrap {
-      max-width: 1120px;
+      max-width: 1180px;
+      height: 100dvh;
       margin: 0 auto;
-      padding: 10px 14px 20px;
+      padding: 6px 10px 8px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
 
+    @media (max-height: 500px) {
+      .page-wrap {
+        height: auto;
+      }
+    }
+
+    /* 壓縮版頂部控制列（單排搞定標題、難度、狀態、按鈕） */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
+      background: var(--bg-paper);
+      border: 2px solid #e6d5ac;
+      border-radius: 14px;
+      padding: 4px 10px;
     }
 
-    .mode-pills {
+    .top-left, .top-right {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 5px;
       flex-wrap: wrap;
+    }
+
+    .title-tag {
+      background: #b7e4c7;
+      color: #1b4332;
+      border: 2px solid #74c69d;
+      padding: 2px 10px;
+      border-radius: 6px 14px 14px 6px;
+      font-size: 13px;
+      font-weight: 900;
     }
 
     .btn-pill {
       border: 2px solid #cbd5e1;
       background: #ffffff;
       color: var(--dark);
-      padding: 7px 14px;
+      padding: 3px 10px;
       border-radius: 50px;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 2px 0 #cbd5e1;
     }
 
     .btn-pill:active {
-      transform: translateY(2px);
+      transform: translateY(1px);
       box-shadow: none;
     }
 
@@ -84,58 +116,60 @@
       box-shadow: 0 2px 0 #b8482e;
     }
 
-    .worksheet-banner {
-      background: var(--bg-paper);
-      border: 3px solid #e6d5ac;
-      border-radius: 20px;
-      padding: 10px 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .banner-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .title-tag {
-      background: #b7e4c7;
-      color: #1b4332;
-      border: 2px solid #74c69d;
-      padding: 4px 16px;
-      border-radius: 8px 24px 24px 8px;
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: 1px;
-    }
-
     .status-msg {
-      font-size: 15px;
+      font-size: 12px;
       font-weight: 800;
       color: #b45309;
       background: #fef3c7;
-      padding: 4px 14px;
+      padding: 3px 10px;
       border-radius: 20px;
+      max-width: 300px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-pill {
+      font-weight: 900;
+      font-size: 13px;
+      color: #1e3a5f;
+      padding: 0 4px;
+    }
+
+    /* 壓縮版車庫 + 賽道並排在上方，只佔約 46px 高 */
+    .compact-dock {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--bg-paper);
+      border: 2px solid #e6d5ac;
+      border-radius: 14px;
+      padding: 4px 8px;
+    }
+
+    @media (max-width: 720px) {
+      .compact-dock {
+        flex-direction: column;
+        gap: 4px;
+      }
     }
 
     .garage-strip {
+      flex: 1.45;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
       background: #fff3d6;
-      border: 2px dashed #e9c46a;
-      border-radius: 14px;
-      padding: 6px 10px;
+      border: 1.5px dashed #e9c46a;
+      border-radius: 10px;
+      padding: 3px 6px;
       overflow-x: auto;
+      min-width: 0;
     }
 
     .garage-label {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       color: #92400e;
       white-space: nowrap;
@@ -144,24 +178,23 @@
 
     .garage-slots {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       flex: 1;
     }
 
     .car-slot {
       position: relative;
       flex: 1;
-      min-width: 68px;
+      min-width: 44px;
       background: #ffffff;
       border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 4px 6px;
+      border-radius: 8px;
+      padding: 2px 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.1s, border-color 0.2s, background 0.2s;
     }
 
     .car-slot:active {
@@ -171,19 +204,18 @@
     .car-slot.selected {
       border-color: var(--primary);
       background: #ffedd5;
-      box-shadow: 0 2px 6px rgba(231, 111, 81, 0.28);
     }
 
     .car-slot.locked {
       background: #f1f5f9;
       border-color: #e2e8f0;
       cursor: not-allowed;
-      opacity: 0.65;
+      opacity: 0.6;
     }
 
     .car-slot-icon {
-      font-size: 24px;
-      line-height: 1.1;
+      font-size: 18px;
+      line-height: 1;
       display: inline-block;
       transform: scaleX(-1);
     }
@@ -194,24 +226,26 @@
     }
 
     .car-slot-name {
-      font-size: 11px;
+      font-size: 9px;
       font-weight: 800;
       color: #334155;
       white-space: nowrap;
+      line-height: 1.1;
     }
 
     .car-lock-tag {
       position: absolute;
-      top: 2px;
-      right: 3px;
-      font-size: 11px;
+      top: 1px;
+      right: 2px;
+      font-size: 8px;
     }
 
     .track-box {
+      flex: 1;
       position: relative;
-      height: 54px;
+      min-height: 38px;
       background: #e0f2fe;
-      border-radius: 14px;
+      border-radius: 10px;
       border: 2px solid #93c5fd;
       display: flex;
       align-items: center;
@@ -220,36 +254,36 @@
 
     .railway {
       position: absolute;
-      bottom: 8px;
+      bottom: 5px;
       left: 0;
       right: 0;
-      height: 6px;
+      height: 4px;
       background: repeating-linear-gradient(
         to right,
         #64748b 0px,
-        #64748b 14px,
-        transparent 14px,
-        transparent 24px
+        #64748b 12px,
+        transparent 12px,
+        transparent 22px
       );
       border-top: 2px solid #475569;
     }
 
     .station-dots {
       position: absolute;
-      inset: 0 48px 0 36px;
+      inset: 0 38px 0 28px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding-bottom: 14px;
+      padding-bottom: 8px;
       pointer-events: none;
     }
 
     .station-dot {
-      width: 10px;
-      height: 10px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #cbd5e1;
-      border: 2px solid #64748b;
+      border: 1.5px solid #64748b;
     }
 
     .station-dot.done {
@@ -259,16 +293,16 @@
 
     .finish-flag {
       position: absolute;
-      right: 12px;
-      font-size: 30px;
+      right: 8px;
+      font-size: 22px;
       z-index: 2;
     }
 
     .vehicle-mover {
       position: absolute;
       left: 1%;
-      bottom: 10px;
-      font-size: 38px;
+      bottom: 5px;
+      font-size: 28px;
       z-index: 3;
       transition: left 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
       display: flex;
@@ -287,53 +321,59 @@
 
     @keyframes chug {
       0%, 100% { transform: translateY(0); }
-      35% { transform: translateY(-6px) rotate(-4deg); }
+      35% { transform: translateY(-5px) rotate(-4deg); }
       70% { transform: translateY(0) rotate(2deg); }
     }
 
+    /* ==========================================
+       主力題目區（佔據最大空間，字大、手寫格超大）
+       ========================================== */
     .worksheet-sheet {
+      flex: 1;
+      min-height: 0;
       background: var(--bg-paper);
-      border: 3px solid #e6d5ac;
-      border-radius: 20px;
-      padding: 12px;
-      box-shadow: 0 5px 14px rgba(0,0,0,0.07);
+      border: 2px solid #e6d5ac;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 8px;
     }
 
-    .abacus-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    .abacus-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
+    .abacus-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 52px repeat(5, 1fr);
+      grid-template-rows: 26px 1fr 1.25fr;
+      border-top: 2px solid var(--table-border);
+      border-left: 2px solid var(--table-border);
       background: #fffdf7;
     }
 
-    .abacus-table th,
-    .abacus-table td {
-      border: 2px solid var(--table-border);
-      text-align: center;
-      padding: 0;
+    .grid-cell {
+      border-right: 2px solid var(--table-border);
+      border-bottom: 2px solid var(--table-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
     }
 
     .col-label {
-      width: 56px;
       background: var(--table-header);
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       color: #1e3a5f;
     }
 
     .q-header {
-      height: 28px;
       background: var(--table-header);
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       color: #1e3a5f;
     }
 
@@ -345,10 +385,9 @@
     }
 
     .nums-cell {
-      padding: 6px 10px !important;
-      vertical-align: middle;
       background: #ffffff;
       cursor: pointer;
+      padding: 2px 6px;
     }
 
     .nums-stack {
@@ -356,12 +395,11 @@
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
-      width: 68%;
-      min-width: 56px;
-      margin: 0 auto;
-      font-size: clamp(24px, 3vw, 32px);
-      font-weight: 800;
-      line-height: 1.18;
+      width: 58%;
+      min-width: 48px;
+      font-size: clamp(24px, 3.6vh, 38px);
+      font-weight: 900;
+      line-height: 1.12;
       font-variant-numeric: tabular-nums;
       color: #0f172a;
     }
@@ -373,10 +411,9 @@
     }
 
     .ans-cell {
-      position: relative;
-      height: 112px;
       background: #ffffff;
       transition: background 0.2s, box-shadow 0.2s;
+      overflow: hidden;
     }
 
     .ans-cell.active-box {
@@ -395,6 +432,8 @@
     }
 
     .handwrite-canvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: block;
@@ -409,7 +448,7 @@
       align-items: center;
       justify-content: center;
       color: #cbd5e1;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       pointer-events: none;
     }
@@ -420,9 +459,9 @@
 
     .box-controls {
       position: absolute;
-      bottom: 3px;
-      right: 3px;
-      left: 3px;
+      bottom: 4px;
+      right: 4px;
+      left: 4px;
       display: flex;
       justify-content: space-between;
       pointer-events: none;
@@ -433,7 +472,7 @@
       pointer-events: auto;
       border: none;
       border-radius: 6px;
-      padding: 3px 7px;
+      padding: 3px 8px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -452,11 +491,11 @@
 
     .result-badge {
       position: absolute;
-      top: 3px;
+      top: 4px;
       right: 4px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 8px;
       pointer-events: none;
       z-index: 4;
@@ -473,6 +512,7 @@
       font-size: 12px;
     }
 
+    /* 彈跳視窗 */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -691,32 +731,28 @@
 <body>
 
 <div class="page-wrap">
+  <!-- 單排壓縮版控制列 -->
   <div class="top-bar">
-    <div class="mode-pills">
-      <button class="btn-pill active" data-mode="basic">基礎篇 (3筆)</button>
-      <button class="btn-pill" data-mode="four">進階篇 (4筆)</button>
-      <button class="btn-pill" data-mode="teen">雙位挑戰 (答案1~19)</button>
+    <div class="top-left">
+      <div class="title-tag" id="sheetTitle">基礎篇</div>
+      <button class="btn-pill active" data-mode="basic">3筆</button>
+      <button class="btn-pill" data-mode="four">4筆</button>
+      <button class="btn-pill" data-mode="teen">雙位(1~19)</button>
     </div>
-    <div class="mode-pills">
-      <button class="btn-pill" id="newSheetBtn">🔄 換新題目</button>
-      <button class="btn-pill" id="soundBtn">🔊 音效開</button>
+    <div class="top-right">
+      <div class="status-msg" id="statusMsg">✏️ 手寫答案；點車子可玩賽車！</div>
+      <div class="progress-pill"><span id="progressText">0</span>/10 題</div>
+      <button class="btn-pill" id="newSheetBtn">🔄 換題</button>
+      <button class="btn-pill" id="soundBtn">🔊 開</button>
     </div>
   </div>
 
-  <div class="worksheet-banner">
-    <div class="banner-top">
-      <div class="title-tag" id="sheetTitle">基礎篇綜合練習</div>
-      <div class="status-msg" id="statusMsg">✏️ 在黃框「Ans.」手寫答案；點車子可以玩閃避障礙物賽車喔！</div>
-      <div style="font-weight: 900; font-size: 15px;">
-        進度：<span id="progressText">0</span> / 10 題
-      </div>
-    </div>
-
+  <!-- 壓縮版車庫 + 賽道並排 -->
+  <div class="compact-dock">
     <div class="garage-strip">
-      <div class="garage-label">🚗 車庫 (<span id="carCount">1</span>/8)：</div>
+      <div class="garage-label">🚗 車庫(<span id="carCount">1</span>/8)</div>
       <div class="garage-slots" id="garageSlots"></div>
     </div>
-
     <div class="track-box">
       <div class="railway"></div>
       <div class="station-dots" id="stationDots"></div>
@@ -727,6 +763,7 @@
     </div>
   </div>
 
+  <!-- 超大空間珠心算直式練習表 -->
   <div class="worksheet-sheet" id="worksheetSheet"></div>
 </div>
 
@@ -876,7 +913,7 @@
   }
 
   // ==============================
-  // 手寫數字辨識引擎（徹底修好「2」的辨識）
+  // 手寫數字辨識引擎
   // ==============================
   const NORM_SIZE = 28;
   const TEMPLATE_DATA = [];
@@ -923,6 +960,7 @@
       ],
       5: [
         [[[0.28, 0.10], [0.24, 0.48], [0.60, 0.44], [0.84, 0.62], [0.74, 0.86], [0.42, 0.92], [0.18, 0.80]], [[0.28, 0.10], [0.82, 0.10]]],
+        [[[0.40, 0.12], [0.36, 0.46], [0.68, 0.48], [0.84, 0.66], [0.70, 0.88], [0.38, 0.92], [0.18, 0.80]], [[0.22, 0.12], [0.84, 0.10]]],
         [[[0.82, 0.10], [0.26, 0.10], [0.24, 0.48], [0.60, 0.45], [0.84, 0.64], [0.72, 0.88], [0.40, 0.92], [0.18, 0.80]]]
       ],
       6: [
@@ -931,9 +969,9 @@
       ],
       7: [
         [[[0.18, 0.12], [0.84, 0.12], [0.42, 0.92]]],
-        [[[0.18, 0.28], [0.18, 0.12], [0.84, 0.12], [0.44, 0.92]]],
-        [[[0.18, 0.12], [0.84, 0.12], [0.44, 0.92]], [[0.30, 0.50], [0.78, 0.50]]],
-        [[[0.18, 0.26], [0.18, 0.12], [0.84, 0.12], [0.44, 0.92]], [[0.30, 0.50], [0.78, 0.50]]]
+        [[[0.18, 0.36], [0.18, 0.12], [0.84, 0.12], [0.62, 0.92]]],
+        [[[0.18, 0.12], [0.18, 0.38]], [[0.18, 0.12], [0.84, 0.12], [0.60, 0.92]]],
+        [[[0.18, 0.12], [0.84, 0.12], [0.44, 0.92]], [[0.30, 0.50], [0.78, 0.50]]]
       ],
       8: [
         [[[0.50, 0.48], [0.24, 0.34], [0.26, 0.14], [0.50, 0.08], [0.74, 0.14], [0.76, 0.34], [0.50, 0.48], [0.20, 0.64], [0.22, 0.86], [0.50, 0.92], [0.78, 0.86], [0.80, 0.64], [0.50, 0.48]]],
@@ -1169,7 +1207,6 @@
     return (maxInkX - minInkX) / box.bw;
   }
 
-  // 檢查「2」的專屬筆順（右上弧 -> 左下角 -> 停在右下角）
   function checkTwoFeatures(strokes, bounds) {
     const { minX, minY, w, h } = bounds;
     if (strokes.length === 1 && strokes[0].length >= 5) {
@@ -1177,7 +1214,6 @@
       const s = st[0];
       const e = st[st.length - 1];
 
-      // 找是否先到過上半部偏右，再到過下半部偏左，最後停在右下角
       let upperRightIdx = -1;
       for (let i = 1; i < Math.ceil(st.length * 0.65); i++) {
         if (st[i].x > 0.56 && st[i].y < 0.48) {
@@ -1195,10 +1231,31 @@
         }
       }
       const isStrongTwo = s.y < 0.48 && upperRightIdx !== -1 && bottomLeftIdx !== -1 && e.x > 0.60 && e.y > 0.66;
-      const endsBottomLeft = e.x < 0.50 && e.y > 0.66; // 3 或 5 常停在左下
+      const endsBottomLeft = e.x < 0.50 && e.y > 0.66;
       return { isStrongTwo, endsBottomLeft };
     }
     return { isStrongTwo: false, endsBottomLeft: false };
+  }
+
+  function checkFiveTopBarStroke(strokes, bounds) {
+    if (strokes.length !== 2) return false;
+    const { minX, minY, w, h } = bounds;
+    for (const st of strokes) {
+      let sMinX = 1, sMaxX = 0, sMinY = 1, sMaxY = 0;
+      for (const p of st) {
+        const nx = (p.x - minX) / w;
+        const ny = (p.y - minY) / h;
+        if (nx < sMinX) sMinX = nx;
+        if (nx > sMaxX) sMaxX = nx;
+        if (ny < sMinY) sMinY = ny;
+        if (ny > sMaxY) sMaxY = ny;
+      }
+      const midY = (sMinY + sMaxY) / 2;
+      if (midY < 0.28 && (sMaxX - sMinX) > 0.30 && (sMaxY - sMinY) < 0.26) {
+        return true;
+      }
+    }
+    return false;
   }
 
   function checkSevenFeatures(strokes, bounds) {
@@ -1233,14 +1290,14 @@
       const start = mainStroke[0];
       const end = mainStroke[mainStroke.length - 1];
       let reachedTopRight = false;
-      const halfIdx = Math.ceil(mainStroke.length * 0.6);
+      const halfIdx = Math.ceil(mainStroke.length * 0.65);
       for (let i = 1; i < halfIdx; i++) {
-        if (mainStroke[i].x > 0.68 && mainStroke[i].y < 0.28) {
+        if (mainStroke[i].x > 0.66 && mainStroke[i].y < 0.28) {
           reachedTopRight = true;
           break;
         }
       }
-      if (start.x < 0.42 && start.y < 0.38 && reachedTopRight && end.y > 0.72) {
+      if (start.x < 0.42 && start.y < 0.48 && reachedTopRight && end.y > 0.72) {
         hasSevenTopCorner = true;
       }
     }
@@ -1277,7 +1334,7 @@
       const isLShape = (stInfo) =>
         stInfo.s.y < 0.45 && stInfo.e.y > 0.38 && stInfo.e.x > 0.55 && stInfo.endDist > 0.42 && stInfo.sMaxY < 0.92;
       const isUpperCircle = (stInfo) =>
-        stInfo.sMaxY < 0.62 && stInfo.sw > 0.35 && stInfo.sh > 0.25 && stInfo.endDist < 0.35;
+        stInfo.sMaxY < 0.68 && stInfo.sw > 0.35 && stInfo.sh > 0.25 && stInfo.endDist < 0.38;
 
       if ((isVertical(a) && isLShape(b)) || (isVertical(b) && isLShape(a))) {
         twoStrokeFour = true;
@@ -1290,7 +1347,7 @@
       const e = st[st.length - 1];
       let leftIdx = -1;
       for (let i = 1; i < Math.ceil(st.length * 0.55); i++) {
-        if (st[i].x < 0.32 && st[i].y < 0.50) {
+        if (st[i].x < 0.32 && st[i].y < 0.55) {
           leftIdx = i;
           break;
         }
@@ -1298,13 +1355,13 @@
       let returnedUpRight = false;
       if (leftIdx !== -1) {
         for (let j = leftIdx + 1; j < Math.ceil(st.length * 0.78); j++) {
-          if (st[j].x > 0.58 && st[j].y < 0.44) {
+          if (st[j].x > 0.58 && st[j].y < 0.48) {
             returnedUpRight = true;
             break;
           }
         }
       }
-      if (s.x > 0.35 && s.y < 0.42 && leftIdx !== -1 && returnedUpRight && e.y > 0.72) {
+      if (s.x > 0.32 && s.y < 0.45 && leftIdx !== -1 && returnedUpRight && e.y > 0.72) {
         oneStrokeNineLoop = true;
       }
     }
@@ -1325,7 +1382,6 @@
       if (dot > bestSim[tpl.digit]) bestSim[tpl.digit] = dot;
     }
 
-    // 1. 「1」vs 曲線數字
     if (pathRatio >= 1.55 || xReversals >= 2) {
       bestSim[1] -= 0.35;
     } else if (ratio < 0.35 && pathRatio < 1.45 && xReversals <= 1) {
@@ -1335,7 +1391,6 @@
       bestSim[1] -= 0.20;
     }
 
-    // 2. 「2」專屬筆順檢查（修正 2 -> 3 / 8）
     const { isStrongTwo, endsBottomLeft } = checkTwoFeatures(strokes, bounds);
     if (isStrongTwo) {
       bestSim[2] += 0.34;
@@ -1346,7 +1401,13 @@
       bestSim[2] -= 0.12;
     }
 
-    // 3. 圓圈數量輔助
+    const isTwoStrokeFive = checkFiveTopBarStroke(strokes, bounds);
+    if (isTwoStrokeFive) {
+      bestSim[5] += 0.34;
+      bestSim[6] -= 0.34;
+      bestSim[3] -= 0.18;
+    }
+
     if (holes.length >= 2) {
       bestSim[8] += 0.26;
       bestSim[4] -= 0.22;
@@ -1358,81 +1419,75 @@
         bestSim[0] += 0.14;
       }
       if (h0.cy >= 0.50) {
-        // 若帶有左下小圓圈的 2（終點在右下角），不扣 2 的分
-        if (!isStrongTwo) {
-          bestSim[6] += 0.10;
+        if (!isStrongTwo && !isTwoStrokeFive) {
+          bestSim[6] += 0.14;
           bestSim[2] -= 0.06;
         }
         bestSim[9] -= 0.12;
-      } else if (h0.cy <= 0.48) {
+      } else if (h0.cy <= 0.52) {
         bestSim[6] -= 0.12;
       }
-      [1, 3, 5].forEach(d => bestSim[d] -= 0.08);
+      [1, 3].forEach(d => bestSim[d] -= 0.08);
+      if (!isTwoStrokeFive) bestSim[5] -= 0.08;
     } else {
       bestSim[0] -= 0.14;
       bestSim[8] -= 0.04;
     }
 
-    // 4. 「7」專屬檢查
     const { hasCrossbar, hasSevenTopCorner } = checkSevenFeatures(strokes, bounds);
     if (hasCrossbar && hasSevenTopCorner) {
       bestSim[7] += 0.28;
       bestSim[9] -= 0.25;
       bestSim[4] -= 0.12;
     } else if (hasSevenTopCorner) {
-      bestSim[7] += 0.16;
-      bestSim[9] -= 0.16;
+      bestSim[7] += 0.18;
+      bestSim[9] -= 0.18;
     }
 
-    // 5. 「4」vs「9」檢查
     const { twoStrokeFour, twoStrokeNine, oneStrokeNineLoop } = checkFourVsNineStrokes(strokes, bounds);
-    const upperWidth = bandWidthRatio(grid, box, 0.10, 0.38);
-    const lowerMidWidth = bandWidthRatio(grid, box, 0.48, 0.78);
+    const upperWidth = bandWidthRatio(grid, box, 0.10, 0.42);
+    const lowerBarWidth = bandWidthRatio(grid, box, 0.56, 0.82);
 
     if (twoStrokeFour) {
       bestSim[4] += 0.34;
       bestSim[9] -= 0.34;
-    } else if (twoStrokeNine) {
+    } else if (twoStrokeNine || oneStrokeNineLoop) {
       bestSim[9] += 0.26;
       bestSim[4] -= 0.26;
     }
 
     if (box.bw >= 4.5) {
       const bottomLeftCorner = regionDensity(grid, box, 0.0, 0.76, 0.46, 1.0);
-      if (lowerMidWidth > 0.68 && lowerMidWidth >= upperWidth + 0.08 && bottomLeftCorner < 0.14) {
-        bestSim[4] += 0.32;
-        bestSim[9] -= 0.32;
-      } else if (upperWidth > lowerMidWidth + 0.24 && lowerMidWidth < 0.42 && oneStrokeNineLoop) {
-        bestSim[9] += 0.28;
-        bestSim[4] -= 0.28;
-      } else if (upperWidth > lowerMidWidth + 0.28 && lowerMidWidth < 0.40) {
-        bestSim[9] += 0.20;
-        bestSim[4] -= 0.20;
+      if (lowerBarWidth > 0.68 && lowerBarWidth >= upperWidth + 0.05 && bottomLeftCorner < 0.14) {
+        bestSim[4] += 0.30;
+        bestSim[9] -= 0.30;
+      } else if (upperWidth > lowerBarWidth + 0.20 && lowerBarWidth < 0.44) {
+        bestSim[9] += 0.26;
+        bestSim[4] -= 0.26;
       }
     }
 
-    // 6. 區域密度結構檢查（精準區分 2 vs 3 vs 8）
     if (box.bw >= 4.5) {
       const upperLeft = regionDensity(grid, box, 0.0, 0.16, 0.38, 0.42);
       const midUpperRight = regionDensity(grid, box, 0.64, 0.24, 1.0, 0.46);
+      const topRightBar = regionDensity(grid, box, 0.52, 0.0, 0.96, 0.24);
       const lowerLeft = regionDensity(grid, box, 0.0, 0.58, 0.42, 0.90);
-      const midLowerRight = regionDensity(grid, box, 0.66, 0.54, 1.0, 0.76); // 3 與 8 的右下肚，2 這裡是空的！
-      const bottomBar = regionDensity(grid, box, 0.15, 0.80, 0.88, 1.0);     // 2 的平底橫線
+      const midLowerLeft = regionDensity(grid, box, 0.0, 0.48, 0.34, 0.72);
+      const midLowerRight = regionDensity(grid, box, 0.66, 0.54, 1.0, 0.76);
+      const bottomBar = regionDensity(grid, box, 0.15, 0.80, 0.88, 1.0);
       const bottomCenter = regionDensity(grid, box, 0.22, 0.78, 0.78, 1.0);
       const bottomLeftCorner = regionDensity(grid, box, 0.0, 0.76, 0.46, 1.0);
       const centerBand = regionDensity(grid, box, 0.30, 0.38, 0.70, 0.62);
       const topBar = regionDensity(grid, box, 0.15, 0.0, 0.85, 0.22);
       const topCenterGap = regionDensity(grid, box, 0.34, 0.0, 0.60, 0.22);
-      const midLeftWall = regionDensity(grid, box, 0.0, 0.26, 0.35, 0.50);
+      const loopBottom = regionDensity(grid, box, 0.26, 0.35, 0.62, 0.56);
 
-      // 2 的鐵證：中右下角是空的 + 最底部有一條長底線
       if (midLowerRight < 0.13 && bottomBar > 0.20 && midUpperRight > 0.12) {
         bestSim[2] += 0.24;
         bestSim[3] -= 0.18;
         bestSim[8] -= 0.20;
       }
 
-      // 3：左右開弓，且「中右下角(midLowerRight)」必須有下肚弧線！
       if (upperLeft < 0.14 && lowerLeft < 0.14 && midUpperRight > 0.16 && midLowerRight > 0.16) {
         bestSim[3] += 0.18;
         bestSim[8] -= 0.18;
@@ -1440,21 +1495,19 @@
         bestSim[5] -= 0.10;
       }
 
-      // 5：左上實心、右上空
-      if (upperLeft > 0.20 && midUpperRight < 0.11) {
-        bestSim[5] += 0.12;
+      if (!isTwoStrokeFive && topRightBar > 0.16 && midUpperRight < 0.12 && midLowerLeft < 0.13 && holes.length === 0) {
+        bestSim[5] += 0.24;
+        bestSim[6] -= 0.24;
         bestSim[3] -= 0.12;
         bestSim[2] -= 0.10;
       }
 
-      // 6：右上方中段空白，下半部圓圈實心
-      if (midUpperRight < 0.11 && lowerLeft > 0.14 && midLowerRight > 0.12) {
+      if (!isTwoStrokeFive && midUpperRight < 0.11 && lowerLeft > 0.14 && midLowerRight > 0.12 && (midLowerLeft > 0.16 || holes.length >= 1)) {
         bestSim[6] += 0.22;
         bestSim[8] -= 0.22;
         bestSim[4] -= 0.16;
       }
 
-      // 8 vs 0（必須「中右下角 midLowerRight」也有筆跡，這樣 2 就不會誤觸發 8）
       if (upperLeft > 0.14 && midUpperRight > 0.14 && lowerLeft > 0.14 && midLowerRight > 0.14 && bottomCenter > 0.16) {
         if (centerBand > 0.14) {
           bestSim[8] += 0.24;
@@ -1468,9 +1521,9 @@
         bestSim[7] -= 0.18;
       }
 
-      if (topCenterGap < 0.11 && lowerMidWidth > 0.62 && bottomLeftCorner < 0.14) {
-        bestSim[4] += 0.20;
-        bestSim[9] -= 0.20;
+      if (topCenterGap < 0.11 && lowerBarWidth > 0.58 && bottomLeftCorner < 0.14) {
+        bestSim[4] += 0.22;
+        bestSim[9] -= 0.22;
       }
 
       if (bottomLeftCorner > 0.16) {
@@ -1478,9 +1531,9 @@
         bestSim[7] -= 0.16;
       }
 
-      if (!hasCrossbar && topBar > 0.22 && midLeftWall < 0.12 && bottomLeftCorner < 0.12) {
-        bestSim[7] += 0.14;
-        bestSim[9] -= 0.14;
+      if (!hasCrossbar && topBar > 0.20 && loopBottom < 0.11 && holes.length === 0 && bottomLeftCorner < 0.12) {
+        bestSim[7] += 0.26;
+        bestSim[9] -= 0.26;
       }
     }
 
@@ -1585,7 +1638,7 @@
     renderWorksheet();
     renderTopGarage();
     updateTrackUI();
-    document.getElementById('statusMsg').textContent = '✏️ 在黃框「Ans.」手寫答案；點車子可以玩閃避障礙物賽車喔！';
+    document.getElementById('statusMsg').textContent = '✏️ 手寫答案；點車子可玩賽車！';
   }
 
   // ==============================
@@ -2264,7 +2317,7 @@
   });
 
   // ==============================
-  // 渲染練習表與手寫畫布
+  // 渲染練習表（使用 CSS Grid 確保手寫格永遠寬敞）
   // ==============================
   const sheetEl = document.getElementById('worksheetSheet');
 
@@ -2276,34 +2329,32 @@
     ];
 
     rows.forEach(r => {
-      const wrap = document.createElement('div');
-      wrap.className = 'abacus-table-wrap';
-      const table = document.createElement('table');
-      table.className = 'abacus-table';
+      const grid = document.createElement('div');
+      grid.className = 'abacus-grid';
 
-      const trHead = document.createElement('tr');
-      const thNo = document.createElement('th');
-      thNo.className = 'col-label';
-      thNo.textContent = 'No.';
-      trHead.appendChild(thNo);
+      // 第 1 列：No. | 1 | 2 | 3 | 4 | 5
+      const noLabel = document.createElement('div');
+      noLabel.className = 'grid-cell col-label';
+      noLabel.textContent = 'No.';
+      grid.appendChild(noLabel);
+
       for (let i = r.start; i < r.end; i++) {
-        const th = document.createElement('th');
-        th.className = 'q-header';
-        th.textContent = i + 1;
-        trHead.appendChild(th);
+        const hCell = document.createElement('div');
+        hCell.className = 'grid-cell q-header';
+        hCell.textContent = i + 1;
+        grid.appendChild(hCell);
       }
-      table.appendChild(trHead);
 
-      const trNums = document.createElement('tr');
-      const tdRowIdx = document.createElement('td');
-      tdRowIdx.className = 'row-index-cell';
-      tdRowIdx.textContent = r.rowNo;
-      trNums.appendChild(tdRowIdx);
+      // 第 2 列：排號 | 直式題目數字
+      const rowIdxCell = document.createElement('div');
+      rowIdxCell.className = 'grid-cell row-index-cell';
+      rowIdxCell.textContent = r.rowNo;
+      grid.appendChild(rowIdxCell);
 
       for (let i = r.start; i < r.end; i++) {
         const q = state.questions[i];
-        const td = document.createElement('td');
-        td.className = 'nums-cell';
+        const nCell = document.createElement('div');
+        nCell.className = 'grid-cell nums-cell';
         const stack = document.createElement('div');
         stack.className = 'nums-stack';
         q.nums.forEach(n => {
@@ -2312,35 +2363,34 @@
           line.textContent = n < 0 ? `−${Math.abs(n)}` : `${n}`;
           stack.appendChild(line);
         });
-        td.appendChild(stack);
-        td.addEventListener('click', () => selectBox(i));
-        trNums.appendChild(td);
+        nCell.appendChild(stack);
+        nCell.addEventListener('click', () => selectBox(i));
+        grid.appendChild(nCell);
       }
-      table.appendChild(trNums);
 
-      const trAns = document.createElement('tr');
-      const tdAnsLabel = document.createElement('td');
-      tdAnsLabel.className = 'col-label';
-      tdAnsLabel.textContent = 'Ans.';
-      trAns.appendChild(tdAnsLabel);
+      // 第 3 列：Ans. | 手寫作答畫布格
+      const ansLabel = document.createElement('div');
+      ansLabel.className = 'grid-cell col-label';
+      ansLabel.textContent = 'Ans.';
+      grid.appendChild(ansLabel);
 
       for (let i = r.start; i < r.end; i++) {
-        const td = document.createElement('td');
-        td.className = 'ans-cell';
-        td.dataset.idx = i;
+        const aCell = document.createElement('div');
+        aCell.className = 'grid-cell ans-cell';
+        aCell.dataset.idx = i;
 
         const ph = document.createElement('div');
         ph.className = 'box-placeholder';
         ph.textContent = '手寫';
-        td.appendChild(ph);
+        aCell.appendChild(ph);
 
         const canvas = document.createElement('canvas');
         canvas.className = 'handwrite-canvas';
-        td.appendChild(canvas);
+        aCell.appendChild(canvas);
 
         const badge = document.createElement('div');
         badge.className = 'result-badge';
-        td.appendChild(badge);
+        aCell.appendChild(badge);
 
         const ctrls = document.createElement('div');
         ctrls.className = 'box-controls';
@@ -2363,15 +2413,13 @@
 
         ctrls.appendChild(btnClear);
         ctrls.appendChild(btnCheck);
-        td.appendChild(ctrls);
+        aCell.appendChild(ctrls);
 
         setupCanvasDrawing(canvas, i);
-        trAns.appendChild(td);
+        grid.appendChild(aCell);
       }
 
-      table.appendChild(trAns);
-      wrap.appendChild(table);
-      sheetEl.appendChild(wrap);
+      sheetEl.appendChild(grid);
     });
 
     updateAllBoxesUI();
@@ -2606,9 +2654,9 @@
       btn.classList.add('active');
       state.mode = btn.dataset.mode;
       const titles = {
-        basic: '基礎篇綜合練習',
-        four: '進階 4 筆綜合練習',
-        teen: '進階雙位數挑戰'
+        basic: '基礎篇',
+        four: '進階 4 筆',
+        teen: '雙位挑戰'
       };
       document.getElementById('sheetTitle').textContent = titles[state.mode];
       generateWorksheet();
@@ -2624,7 +2672,7 @@
 
   document.getElementById('soundBtn').addEventListener('click', (e) => {
     state.soundOn = !state.soundOn;
-    e.target.textContent = state.soundOn ? '🔊 音效開' : '🔇 靜音';
+    e.target.textContent = state.soundOn ? '🔊 開' : '🔇 關';
     if (!state.soundOn) stopRacingEngineSound();
   });
 
