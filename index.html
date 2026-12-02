@@ -3903,13 +3903,13 @@
   };
   // 語音辨識常把小朋友的發音聽成這些字，當作一樣
   const EN_SOUNDALIKE = {
-    koala: ['cola', 'coala', 'quala', 'koalas', 'kuala', 'coolah'],
-    donkey: ['dunkey', 'donkeys', 'danky', 'dongkey'],
+    koala: ['cola', 'coala', 'quala', 'koalas', 'kuala', 'coolah', 'quality', 'koalah', 'collar', 'color'],
+    donkey: ['dunkey', 'donkeys', 'danky', 'dongkey', 'dunkin', 'donkin', 'dunky', 'tonkey'],
     giraffe: ['draft', 'giraf', 'jeraf', 'giraffes'],
     panda: ['pandas', 'pander'],
     bear: ['bare', 'bears', 'bair', 'beer'],
     lion: ['lions', 'lying', 'line'],
-    horse: ['horses', 'hoarse', 'house', 'horst'],
+    horse: ['horses', 'hoarse', 'house', 'horst', 'hose', 'hoss', 'horus'],
     tiger: ['tigers'],
     those: ['dose', 'doze', 'though'],
     these: ['this', 'dees', 'cheese'],
@@ -3939,12 +3939,31 @@
     return w;
   }
 
+  // 粗略的「發音相近」：把容易混淆的拼法統一，再看差幾個字母
+  function enSound(w) {
+    return w.replace(/ph/g, 'f').replace(/ck|q/g, 'k').replace(/th/g, 'd').replace(/[sz]$/, '')
+      .replace(/ee|ea|ie|ey|y$/g, 'i').replace(/oa|ow|oe/g, 'o').replace(/c(?=[aou])/g, 'k')
+      .replace(/(.)\1/g, '$1').replace(/e$/, '');
+  }
+  function enLev(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
   function enWordMatch(target, heard) {
     if (target === heard) return true;
     const t = enStem(target), h = enStem(heard);
     if (t === h) return true;
     const alts = EN_SOUNDALIKE[t] || EN_SOUNDALIKE[target];
-    return !!(alts && (alts.includes(heard) || alts.includes(h)));
+    if (alts && (alts.includes(heard) || alts.includes(h))) return true;
+    // 發音接近也算對（小朋友發音、語音辨識聽錯一點點）
+    const a = enSound(t), b = enSound(h);
+    if (a === b) return true;
+    const L = Math.max(a.length, b.length);
+    if (L >= 4 && enLev(a, b) <= (L >= 7 ? 2 : 1)) return true;
+    return false;
   }
 
   // 回傳 { ratio, hit: [每個目標字有沒有念到] }
@@ -3981,13 +4000,15 @@
   }
 
   // 小字（語音辨識常漏聽）可以放寬；其他重要的字（動物名稱、動作…）一定要念對
-  const EN_SMALL_WORDS = ['are', 'they', 'is', 'the', 'a', 'an', 'not', 'do', 'yes', 'no', 'so', 'to', 'you', 'i', 'am'];
+  const EN_SMALL_WORDS = ['are', 'they', 'is', 'the', 'a', 'an', 'not', 'do', 'yes', 'no', 'so', 'to', 'you', 'i', 'am', 'those', 'these', 'where', 'want'];
   function enStars(ratio, r) {
     if (r && r.words) {
-      const keyMissed = r.words.some((w, k) => !r.hit[k] && !EN_SMALL_WORDS.includes(w));
-      if (keyMissed) return 0;
+      const keys = r.words.filter(w => !EN_SMALL_WORDS.includes(w));
+      const keyMissed = r.words.filter((w, k) => !r.hit[k] && !EN_SMALL_WORDS.includes(w)).length;
+      // 重要的字：只有 1 個重要字的句子要念到；2 個以上可以漏 1 個
+      if (keys.length <= 1 ? keyMissed > 0 : keyMissed > 1) return 0;
     }
-    return ratio >= 0.999 ? 3 : ratio >= 0.85 ? 2 : ratio >= 0.7 ? 1 : 0;
+    return ratio >= 0.9 ? 3 : ratio >= 0.75 ? 2 : ratio >= 0.55 ? 1 : 0;
   }
 
   // ==============================
