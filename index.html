@@ -781,8 +781,9 @@
       box-shadow: 0 2px 0 #1f7a6f;
     }
 
-    body.tab-zhuyin .abacus-only { display: none !important; }
+    body.tab-zhuyin .abacus-only, body.tab-english .abacus-only { display: none !important; }
     body:not(.tab-zhuyin) .zhuyin-only { display: none !important; }
+    body:not(.tab-english) .english-only { display: none !important; }
 
     /* ===== 注音寫字練習 ===== */
     .zy-page {
@@ -1024,6 +1025,98 @@
       .zy-list { flex: none; overflow: visible; }
       .zy-btn { font-size: 15px; padding: 9px 4px; }
     }
+    /* ===== 英文跟讀（一頁一題） ===== */
+    .en-page {
+      position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px;
+      background: var(--bg-paper); border: 2px solid #e6d5ac; border-radius: 16px; padding: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .en-top { display: flex; align-items: center; gap: 10px; }
+    .en-progress { flex: 1; height: 14px; background: #e2e8f0; border-radius: 50px; overflow: hidden; }
+    .en-bar { height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #84cc16); border-radius: 50px; transition: width .5s; }
+    .en-num { font-weight: 900; color: #334155; font-size: 15px; white-space: nowrap; }
+    .en-card {
+      position: relative; flex: 1; min-height: 0; background: #fff; border: 3px solid #93c5fd;
+      border-radius: 20px; padding: 40px 18px 12px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 6px; text-align: center; overflow: hidden;
+    }
+    .en-card.good { border-color: var(--success-border); background: #f0fdf4; }
+    .en-card.bad { animation: nopeShake 0.4s; }
+    .en-card.listen { border-color: #22c55e; box-shadow: 0 0 0 5px rgba(34,197,94,.25); }
+    .en-tagrow { position: absolute; top: 10px; left: 14px; right: 14px; display: flex; gap: 8px; align-items: center; }
+    .en-tag { background: #dbeafe; color: #1d4ed8; font-weight: 900; font-size: 13px; padding: 3px 10px; border-radius: 50px; }
+    .en-who { font-weight: 900; font-size: 13px; color: #7c3aed; }
+    .en-pic { position: relative; width: 100%; flex: 1 1 auto; min-height: 100px; max-height: 50%; display: flex; justify-content: center; cursor: pointer; }
+    .en-pic svg { height: 100%; width: auto; max-width: 100%; display: block; }
+    .en-pic.tap svg { animation: picBounce 0.45s ease; }
+    @keyframes picBounce { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .en-text {
+      cursor: pointer; font-family: "Avenir Next", "Segoe UI", Arial, sans-serif; font-weight: 800; color: #1e293b;
+      font-size: clamp(30px, 6vh, 60px); line-height: 1.2; max-width: 100%;
+    }
+    .en-text .w { display: inline-block; padding: 0 4px; border-radius: 10px; transition: background .2s, color .2s; }
+    .en-text .w.speak { background: #fde68a; }
+    .en-text .w.ok { color: #16a34a; }
+    .en-text .w.miss { color: #dc2626; text-decoration: underline wavy #fca5a5; }
+    .en-zh { font-size: clamp(17px, 2.6vh, 24px); font-weight: 800; color: #64748b; }
+    .en-heard { min-height: 20px; font-size: 15px; color: #475569; font-weight: 700; }
+    .en-result { min-height: 24px; font-size: 18px; font-weight: 900; color: var(--dark); }
+    .en-stamp {
+      position: absolute; right: 16px; bottom: 10px; font-size: 58px; transform: scale(0);
+      transition: transform .35s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none;
+    }
+    .en-stamp.show { transform: scale(1); }
+    .en-row { display: flex; gap: 8px; }
+    .en-mic {
+      border: none; border-radius: 18px; padding: 16px; font-size: 26px; font-weight: 900; color: #fff;
+      background: #ef4444; box-shadow: 0 4px 0 #b91c1c; cursor: pointer;
+    }
+    .en-mic:active { transform: translateY(2px); box-shadow: none; }
+    .en-mic.listening { background: #16a34a; box-shadow: 0 4px 0 #15803d; animation: micPulse 1s infinite; }
+    .en-mic.wait { background: #94a3b8; box-shadow: 0 4px 0 #64748b; }
+    @keyframes micPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+    .en-start, .en-voice-panel {
+      position: absolute; inset: 0; z-index: 20; background: rgba(15,23,42,.45); border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .en-voice-panel { display: none; }
+    .en-voice-panel.show { display: flex; }
+    .en-start.hide { display: none; }
+    .en-start-card, .en-voice-card { background: #fff; border-radius: 20px; padding: 20px 24px; width: min(440px, 90%); text-align: center; }
+    .en-select { width: 100%; font-size: 16px; padding: 8px; border-radius: 10px; border: 2px solid #cbd5e1; }
+    .en-voice-card [data-rate].on { background: var(--primary); box-shadow: 0 3px 0 #b4533a; }
+    .en-voice-tip { font-size: 13px; color: #64748b; text-align: left; line-height: 1.5; margin: 10px 0; }
+
+    /* ===== 打地鼠 ===== */
+    .whack-screen { position: fixed; inset: 0; z-index: 210; background: #86efac; display: none; flex-direction: column; overflow: hidden; }
+    .whack-screen.show { display: flex; }
+    .whack-field {
+      flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+      gap: 2vmin; padding: 3vmin; background: radial-gradient(circle at 50% 30%, #bbf7d0, #4ade80);
+      touch-action: manipulation;
+    }
+    .hole { position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+    .hole::after {
+      content: ''; position: absolute; bottom: 6%; left: 10%; right: 10%; height: 26%;
+      background: radial-gradient(ellipse at 50% 40%, #451a03 55%, #78350f 70%, transparent 72%); z-index: 1;
+    }
+    .mole {
+      position: absolute; bottom: 12%; width: 62%; aspect-ratio: 1; z-index: 2; transform: translateY(120%);
+      transition: transform .16s ease-out; cursor: pointer;
+    }
+    .mole svg { width: 100%; height: 100%; display: block; }
+    .mole.up { transform: translateY(0); }
+    .mole.bonk { animation: bonk .3s ease; }
+    @keyframes bonk { 0% { transform: translateY(0) scale(1); } 50% { transform: translateY(10%) scale(1.15, .8); } 100% { transform: translateY(120%); } }
+    .hole .grass { position: absolute; bottom: 0; left: 0; right: 0; height: 12%; background: #22c55e; z-index: 3; border-radius: 40% 40% 0 0; }
+    .whack-pop { position: absolute; z-index: 5; font-weight: 900; font-size: 26px; color: #fff; text-shadow: 0 2px 0 #15803d; pointer-events: none; animation: popUp .7s forwards; }
+    @keyframes popUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-50px); } }
+
+    @media (max-width: 600px) {
+      .en-page { overflow-y: auto; }
+      .en-card { flex: none; min-height: 420px; }
+      .en-pic { height: 180px; flex: none; max-height: none; }
+    }
   </style>
 </head>
 <body>
@@ -1035,6 +1128,7 @@
       <div class="tab-switch">
         <button class="tab-btn active" data-tab="abacus">🧮 珠心算</button>
         <button class="tab-btn" data-tab="zhuyin">ㄅㄆㄇ 寫字</button>
+        <button class="tab-btn" data-tab="english">🔤 English</button>
       </div>
       <div class="title-tag abacus-only" id="sheetTitle">基礎篇</div>
       <button class="btn-pill active abacus-only" data-mode="basic">3筆</button>
@@ -1048,6 +1142,10 @@
       <div class="progress-pill zhuyin-only"><span id="zyProgress">0</span>/10 個</div>
       <div class="progress-pill zhuyin-only">⭐ <span id="zyTotal">0</span></div>
       <button class="btn-pill zhuyin-only bee-lock-btn locked" id="zyBeeBtn">🐝 小蜜蜂 🔒</button>
+      <div class="status-msg english-only">🔊 聽 → 🎤 念 → 對了自動下一題！</div>
+      <div class="progress-pill english-only"><span id="enTopProgress">0/25</span> 題</div>
+      <div class="progress-pill english-only">⭐ <span id="enTotal">0</span></div>
+      <button class="btn-pill english-only bee-lock-btn locked" id="enGameBtn">🔨 打地鼠 🔒</button>
       <button class="btn-pill abacus-only" id="newSheetBtn">🔄 換題</button>
       <button class="btn-pill" id="soundBtn">🔊 開</button>
     </div>
@@ -1071,6 +1169,57 @@
 
   <!-- 超大空間珠心算直式練習表 -->
   <div class="worksheet-sheet abacus-only" id="worksheetSheet"></div>
+
+  <!-- 英文跟讀（一頁一題） -->
+  <div class="en-page english-only" id="enPage">
+    <div class="en-top">
+      <div class="en-progress"><div class="en-bar" id="enBar"></div></div>
+      <span class="en-num" id="enNum">1 / 25</span>
+      <button class="btn-pill" id="enVoiceBtn">⚙️ 聲音</button>
+    </div>
+    <div class="en-card" id="enCard">
+      <div class="en-tagrow">
+        <span class="en-tag" id="enSecTag">單字</span>
+        <span class="en-who" id="enWho"></span>
+      </div>
+      <div class="en-pic" id="enPic"></div>
+      <div class="en-text" id="enText">horse</div>
+      <div class="en-zh" id="enZh">馬</div>
+      <div class="en-heard" id="enHeard"></div>
+      <div class="en-result" id="enResult"></div>
+      <div class="en-stamp" id="enStamp">💮</div>
+    </div>
+    <div class="en-row">
+      <button class="zy-btn blue" id="enListen">🔊 再聽一次</button>
+      <button class="zy-btn teal" id="enSlow">🐢 一個字一個字</button>
+      <button class="zy-btn gray" id="enSkip" style="display:none;">先跳過 ▶</button>
+    </div>
+    <button class="en-mic" id="enMic">🎤 換我念</button>
+
+    <div class="en-start" id="enStart">
+      <div class="en-start-card">
+        <div style="font-size:64px;">🦁🐼🐨</div>
+        <h2 style="margin:6px 0;">English 跟我念</h2>
+        <p style="margin:0 0 12px; color:#475569; font-weight:700;">先聽老師念 → 換你念 → 念對了自動下一題<br>全部念完就能玩打地鼠！</p>
+        <button class="btn-big" id="enStartBtn">▶ 開始</button>
+      </div>
+    </div>
+
+    <div class="en-voice-panel" id="enVoicePanel">
+      <div class="en-voice-card">
+        <h3 style="margin:0 0 8px;">⚙️ 老師的聲音</h3>
+        <select id="enVoiceSel" class="en-select"></select>
+        <div class="en-row" style="margin:8px 0;">
+          <button class="zy-btn gray" data-rate="0.75">普通</button>
+          <button class="zy-btn gray" data-rate="0.62">慢</button>
+          <button class="zy-btn gray" data-rate="0.5">很慢</button>
+        </div>
+        <button class="zy-btn blue" id="enVoiceTest" style="width:100%;">🔊 試聽：Are these horses?</button>
+        <p class="en-voice-tip">想要更像真人的聲音：iPad 到「設定 › 輔助使用 › 朗讀內容 › 聲音 › 英文」，下載有「進階」或「加強版」字樣的美國聲音（例如 Ava、Zoe、Evan），回來這裡選它。</p>
+        <button class="btn-big" id="enVoiceClose">好了</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 注音寫字練習 -->
   <div class="zy-page zhuyin-only" id="zyPage">
@@ -1159,6 +1308,39 @@
         <p style="font-size:14px; color:#64748b; margin:4px 0 6px;" id="beeBestText"></p>
         <p style="font-size:15px; font-weight:800; color:var(--primary); margin:0 0 10px;" id="beeCountdown"></p>
         <button class="btn-big" id="beeBackBtn">✏️ 馬上回到寫字練習</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="enWinModal">
+  <div class="modal-card">
+    <h2 style="margin:0 0 8px; font-size:26px;">🎉 Unit 全部念完了！</h2>
+    <p style="margin:0; color:#475569; font-size:16px;">Great job! 你的英文好棒，去玩打地鼠吧！</p>
+    <div style="font-size:72px; margin:8px 0;">🔨🦁</div>
+    <button class="btn-big" id="enPlayBtn">🔨 去玩打地鼠！</button>
+  </div>
+</div>
+
+<div class="whack-screen" id="whackScreen">
+  <div class="rc-hud">
+    <div class="rc-title">🔨 動物打地鼠</div>
+    <div class="rc-stats">
+      <div class="rc-chip">⏱️ <span id="whackTime">40</span> 秒</div>
+      <div class="rc-chip">⭐ <span id="whackScore">0</span> 分</div>
+    </div>
+    <div class="rc-btns"><button class="rc-btn rc-btn-exit" id="whackExit">🔤 回到英文</button></div>
+  </div>
+  <div style="position:relative; flex:1; display:flex;">
+    <div class="whack-field" id="whackField" style="flex:1;"></div>
+    <div class="bee-tip" style="top:8px;">👆 動物跑出來就打！不要打到蜜蜂 🐝</div>
+    <div class="rc-gameover" id="whackOver">
+      <div class="rc-gameover-card">
+        <h2 style="margin:0 0 8px; font-size:28px;">⏰ 時間到！</h2>
+        <p style="font-size:20px; font-weight:800; color:#334155; margin:8px 0;">得分：<span id="whackFinal" style="color:var(--primary);">0</span> 分</p>
+        <p style="font-size:14px; color:#64748b; margin:4px 0 6px;" id="whackBest"></p>
+        <p style="font-size:15px; font-weight:800; color:var(--primary); margin:0 0 10px;" id="whackCountdown"></p>
+        <button class="btn-big" id="whackBack">🔤 馬上回到英文</button>
       </div>
     </div>
   </div>
@@ -1752,6 +1934,41 @@
     renderTopGarage();
     updateTrackUI();
     document.getElementById('statusMsg').textContent = '✏️ 手寫答案；10 題全部答對就能玩賽車！';
+    saveSheet();
+  }
+
+  // 記住這一張寫到哪裡（關掉網頁再打開，答對的題目還在）
+  const SHEET_KEY = 'abacusSheet';
+  function saveSheet() {
+    try {
+      localStorage.setItem(SHEET_KEY, JSON.stringify({
+        mode: state.mode,
+        questions: state.questions.map(q => ({ nums: q.nums, answer: q.answer, ok: q.status === 'correct' }))
+      }));
+    } catch (e) {}
+  }
+
+  function setModeUI(mode) {
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.getElementById('sheetTitle').textContent = { basic: '基礎篇', four: '進階 4 筆', teen: '雙位挑戰' }[mode];
+  }
+
+  function restoreSheet() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SHEET_KEY) || 'null');
+      if (!d || !Array.isArray(d.questions) || d.questions.length !== 10) return false;
+      if (!['basic', 'four', 'teen'].includes(d.mode)) return false;
+      state.mode = d.mode;
+      setModeUI(d.mode);
+      state.questions = d.questions.map(q => ({
+        nums: q.nums, answer: q.answer, strokes: [], status: q.ok ? 'correct' : 'pending', recognized: null
+      }));
+      state.activeIndex = Math.max(0, state.questions.findIndex(q => q.status !== 'correct'));
+      renderWorksheet();
+      renderTopGarage();
+      updateTrackUI();
+      return true;
+    } catch (e) { return false; }
   }
 
   // ==============================
@@ -2772,6 +2989,7 @@
       mover.classList.add('vroom');
 
       document.getElementById('statusMsg').textContent = `🎉 第 ${idx + 1} 題答對了！車子往前衝！`;
+      saveSheet();
 
       const nextIdx = state.questions.findIndex((item, i) => i > idx && item.status !== 'correct');
       const anyIdx = nextIdx !== -1 ? nextIdx : state.questions.findIndex(item => item.status !== 'correct');
@@ -2859,7 +3077,10 @@
     });
   });
 
-  generateWorksheet();
+  if (!restoreSheet()) generateWorksheet();
+
+  // 請瀏覽器盡量不要自動清掉保存的進度
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 
   // ==============================
   // 注音寫字練習：比對引擎
@@ -3371,10 +3592,24 @@
   try { zy.roundStart = Number(localStorage.getItem('zhuyinRoundStart')) || 0; } catch (e) {}
 
   // 一回合 10 個注音（依順序往下輪），寫完 10 個就能玩小蜜蜂
-  function zyNewRound() {
+  function zyNewRound(keepDone) {
     zy.round = Array.from({ length: 10 }, (_, k) => (zy.roundStart + k) % ZY_LIST.length);
-    zy.done = new Array(10).fill(false);
-    zyGo(0);
+    zy.done = keepDone && keepDone.length === 10 ? keepDone.map(Boolean) : new Array(10).fill(false);
+    zySaveRound();
+    const first = zy.done.findIndex(d => !d);
+    zyGo(first === -1 ? 0 : first);
+  }
+
+  function zySaveRound() {
+    try { localStorage.setItem('zhuyinRoundDone', JSON.stringify({ start: zy.roundStart, done: zy.done })); } catch (e) {}
+  }
+
+  function zyLoadRoundDone() {
+    try {
+      const d = JSON.parse(localStorage.getItem('zhuyinRoundDone') || 'null');
+      if (d && d.start === zy.roundStart && Array.isArray(d.done)) return d.done;
+    } catch (e) {}
+    return null;
   }
 
   function zyRoundComplete() {
@@ -3554,6 +3789,7 @@
       }
       const wasComplete = zyRoundComplete();
       zy.done[zy.pos] = true;
+      zySaveRound();
       zyRenderList();
       document.getElementById('zyCount').textContent = `這回合第 ${zy.pos + 1}／10 個　最佳 ${zyStarText(zy.best[ch] || 0)}`;
       if (zyRoundComplete() && !wasComplete) {
@@ -3653,9 +3889,757 @@
     });
   });
 
+  // ==============================
+  // 英文跟讀：比對念的對不對
+  // ==============================
+  const EN_CONTRACTIONS = {
+    "they're": 'they are', "aren't": 'are not', "don't": 'do not', "you're": 'you are', "i'm": 'i am',
+    "it's": 'it is', "isn't": 'is not', "what's": 'what is', "where's": 'where is', "that's": 'that is',
+    "can't": 'can not', "cannot": 'can not', "we're": 'we are', "he's": 'he is', "she's": 'she is', "let's": 'let us'
+  };
+  // 語音辨識常把小朋友的發音聽成這些字，當作一樣
+  const EN_SOUNDALIKE = {
+    koala: ['cola', 'coala', 'quala', 'koalas', 'kuala', 'coolah'],
+    donkey: ['dunkey', 'donkeys', 'danky', 'dongkey'],
+    giraffe: ['draft', 'giraf', 'jeraf', 'giraffes'],
+    panda: ['pandas', 'pander'],
+    bear: ['bare', 'bears', 'bair', 'beer'],
+    lion: ['lions', 'lying', 'line'],
+    horse: ['horses', 'hoarse', 'house', 'horst'],
+    tiger: ['tigers'],
+    those: ['dose', 'doze', 'though'],
+    these: ['this', 'dees', 'cheese'],
+    they: ['day', 'dey', 'say'],
+    are: ['r', 'our', 'or'],
+    yes: ['yeah', 'yep', 'yas'],
+    no: ['know', 'nope', 'now'],
+    know: ['no'],
+    cute: ['cut', 'kute', 'cue'],
+    right: ['write', 'rite', 'ride'],
+    run: ['ran', 'rum'],
+    eat: ['it', 'each'],
+    want: ['won', 'wont', 'wanna'],
+    hungry: ['angry', 'hungary']
+  };
+
+  function enNormalize(text) {
+    let t = String(text || '').toLowerCase().replace(/[’‘`´]/g, "'");
+    t = t.replace(/[a-z']+/g, w => EN_CONTRACTIONS[w] || w);
+    t = t.replace(/'s\b/g, 's').replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    return t ? t.split(' ') : [];
+  }
+
+  function enStem(w) {
+    if (w.length > 3 && w.endsWith('es') && /(s|x|z|ch|sh)es$/.test(w)) return w.slice(0, -2);
+    if (w.length > 2 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
+    return w;
+  }
+
+  function enWordMatch(target, heard) {
+    if (target === heard) return true;
+    const t = enStem(target), h = enStem(heard);
+    if (t === h) return true;
+    const alts = EN_SOUNDALIKE[t] || EN_SOUNDALIKE[target];
+    return !!(alts && (alts.includes(heard) || alts.includes(h)));
+  }
+
+  // 回傳 { ratio, hit: [每個目標字有沒有念到] }
+  function enCompare(targetText, heardText) {
+    const T = enNormalize(targetText);
+    let heard = String(heardText || '');
+    // they're / you're 常被聽成 there / their / your
+    const tj = T.join(' ');
+    if (tj.includes('they are')) heard = heard.replace(/\b(there|their)\b/gi, 'they are');
+    if (tj.includes('you are')) heard = heard.replace(/\b(your|yore)\b/gi, 'you are');
+    const H = enNormalize(heard);
+    const n = T.length, m = H.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+      dp[i][j] = enWordMatch(T[i - 1], H[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+    const hit = new Array(n).fill(false);
+    for (let i = n, j = m; i > 0 && j > 0;) {
+      if (enWordMatch(T[i - 1], H[j - 1]) && dp[i][j] === dp[i - 1][j - 1] + 1) { hit[i - 1] = true; i--; j--; }
+      else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+      else j--;
+    }
+    return { ratio: n ? dp[n][m] / n : 0, hit, words: T };
+  }
+
+  // 從語音辨識的幾個候選答案裡挑最好的
+  function enBestMatch(targetText, candidates) {
+    let best = { ratio: -1, hit: [], words: enNormalize(targetText), heard: '' };
+    for (const c of candidates) {
+      const r = enCompare(targetText, c);
+      if (r.ratio > best.ratio) best = { ...r, heard: c };
+    }
+    return best;
+  }
+
+  // 小字（語音辨識常漏聽）可以放寬；其他重要的字（動物名稱、動作…）一定要念對
+  const EN_SMALL_WORDS = ['are', 'they', 'is', 'the', 'a', 'an', 'not', 'do', 'yes', 'no', 'so', 'to', 'you', 'i', 'am'];
+  function enStars(ratio, r) {
+    if (r && r.words) {
+      const keyMissed = r.words.some((w, k) => !r.hit[k] && !EN_SMALL_WORDS.includes(w));
+      if (keyMissed) return 0;
+    }
+    return ratio >= 0.999 ? 3 : ratio >= 0.85 ? 2 : ratio >= 0.7 ? 1 : 0;
+  }
+
+  // ==============================
+  // 英文跟讀：原創動物插圖（點圖就念）
+  // ==============================
+  function enEyes(y, dx = 10, r = 6) {
+    return [-1, 1].map(s =>
+      `<circle cx="${50 + s * dx}" cy="${y}" r="${r}" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>` +
+      `<circle cx="${50 + s * dx + 1}" cy="${y + 1}" r="${r * 0.58}" fill="#1f2937"/>` +
+      `<circle cx="${50 + s * dx + 2.5}" cy="${y - 1.5}" r="${r * 0.22}" fill="#fff"/>`).join('');
+  }
+  function enCheeks(y, dx = 20) {
+    return `<ellipse cx="${50 - dx}" cy="${y}" rx="5" ry="3" fill="#fb7185" opacity=".5"/><ellipse cx="${50 + dx}" cy="${y}" rx="5" ry="3" fill="#fb7185" opacity=".5"/>`;
+  }
+  const EN_ANIMALS = {
+    horse: () =>
+      `<path d="M30 22 L34 6 L42 20 Z M70 22 L66 6 L58 20 Z" fill="#92400e"/>` +
+      `<ellipse cx="50" cy="52" rx="25" ry="34" fill="#b45309" stroke="#78350f" stroke-width="2"/>` +
+      `<path d="M38 20 Q50 4 62 20 Q56 28 50 24 Q44 28 38 20 Z" fill="#451a03"/>` +
+      `<ellipse cx="50" cy="74" rx="18" ry="13" fill="#e7b98a" stroke="#78350f" stroke-width="1.5"/>` +
+      `<circle cx="43" cy="75" r="2.5" fill="#451a03"/><circle cx="57" cy="75" r="2.5" fill="#451a03"/>` +
+      `<path d="M44 82 Q50 86 56 82" stroke="#451a03" stroke-width="2" fill="none"/>` + enEyes(46, 11),
+    donkey: () =>
+      `<ellipse cx="33" cy="16" rx="7" ry="20" fill="#9ca3af" stroke="#4b5563" stroke-width="2" transform="rotate(-18 33 16)"/>` +
+      `<ellipse cx="67" cy="16" rx="7" ry="20" fill="#9ca3af" stroke="#4b5563" stroke-width="2" transform="rotate(18 67 16)"/>` +
+      `<ellipse cx="33" cy="16" rx="3" ry="13" fill="#fbcfe8" transform="rotate(-18 33 16)"/><ellipse cx="67" cy="16" rx="3" ry="13" fill="#fbcfe8" transform="rotate(18 67 16)"/>` +
+      `<ellipse cx="50" cy="54" rx="24" ry="32" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>` +
+      `<path d="M44 26 Q50 16 56 26" stroke="#374151" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="50" cy="75" rx="18" ry="13" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>` +
+      `<circle cx="43" cy="75" r="2.5" fill="#374151"/><circle cx="57" cy="75" r="2.5" fill="#374151"/>` +
+      `<path d="M43 82 Q50 87 57 82" stroke="#374151" stroke-width="2" fill="none"/>` + enEyes(47, 11),
+    bear: () =>
+      `<circle cx="24" cy="26" r="13" fill="#92400e" stroke="#451a03" stroke-width="2"/><circle cx="76" cy="26" r="13" fill="#92400e" stroke="#451a03" stroke-width="2"/>` +
+      `<circle cx="24" cy="26" r="6" fill="#d6a36b"/><circle cx="76" cy="26" r="6" fill="#d6a36b"/>` +
+      `<circle cx="50" cy="54" r="34" fill="#a16207" stroke="#451a03" stroke-width="2"/>` +
+      `<ellipse cx="50" cy="68" rx="16" ry="12" fill="#e7c49a"/>` +
+      `<ellipse cx="50" cy="62" rx="6" ry="4.5" fill="#1f2937"/><path d="M50 66 L50 71 M44 73 Q50 77 56 73" stroke="#1f2937" stroke-width="2" fill="none"/>` +
+      enEyes(48, 13, 5.5) + enCheeks(64, 22),
+    lion: () =>
+      Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * Math.PI * 2;
+        return `<circle cx="${(50 + Math.cos(a) * 36).toFixed(1)}" cy="${(52 + Math.sin(a) * 36).toFixed(1)}" r="12" fill="#c2410c"/>`;
+      }).join('') +
+      `<circle cx="50" cy="52" r="36" fill="#ea580c"/>` +
+      `<circle cx="30" cy="28" r="8" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/><circle cx="70" cy="28" r="8" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>` +
+      `<circle cx="50" cy="54" r="27" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>` +
+      `<ellipse cx="50" cy="66" rx="13" ry="9" fill="#fef3c7"/>` +
+      `<path d="M45 60 L55 60 L50 65 Z" fill="#7c2d12"/><path d="M50 65 L50 69 M44 70 Q50 74 56 70" stroke="#7c2d12" stroke-width="2" fill="none"/>` +
+      enEyes(49, 10, 5.5) + enCheeks(62, 18),
+    giraffe: () =>
+      `<path d="M38 22 L36 6 M62 22 L64 6" stroke="#a16207" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="6" r="5" fill="#78350f"/><circle cx="64" cy="6" r="5" fill="#78350f"/>` +
+      `<ellipse cx="20" cy="34" rx="12" ry="6" fill="#facc15" stroke="#a16207" stroke-width="1.5" transform="rotate(-20 20 34)"/><ellipse cx="80" cy="34" rx="12" ry="6" fill="#facc15" stroke="#a16207" stroke-width="1.5" transform="rotate(20 80 34)"/>` +
+      `<ellipse cx="50" cy="52" rx="25" ry="33" fill="#facc15" stroke="#a16207" stroke-width="2"/>` +
+      `<circle cx="36" cy="30" r="5" fill="#d97706"/><circle cx="64" cy="34" r="4" fill="#d97706"/><circle cx="34" cy="60" r="3.5" fill="#d97706"/><circle cx="67" cy="58" r="4.5" fill="#d97706"/>` +
+      `<ellipse cx="50" cy="74" rx="17" ry="12" fill="#fde68a" stroke="#a16207" stroke-width="1.5"/>` +
+      `<circle cx="44" cy="73" r="2.2" fill="#78350f"/><circle cx="56" cy="73" r="2.2" fill="#78350f"/><path d="M44 80 Q50 84 56 80" stroke="#78350f" stroke-width="2" fill="none"/>` +
+      enEyes(46, 11),
+    panda: () =>
+      `<circle cx="24" cy="24" r="12" fill="#111827"/><circle cx="76" cy="24" r="12" fill="#111827"/>` +
+      `<circle cx="50" cy="54" r="34" fill="#fff" stroke="#111827" stroke-width="2"/>` +
+      `<ellipse cx="37" cy="50" rx="9" ry="12" fill="#111827" transform="rotate(30 37 50)"/><ellipse cx="63" cy="50" rx="9" ry="12" fill="#111827" transform="rotate(-30 63 50)"/>` +
+      `<circle cx="38" cy="49" r="4.5" fill="#fff"/><circle cx="62" cy="49" r="4.5" fill="#fff"/><circle cx="39" cy="50" r="2.6" fill="#111827"/><circle cx="61" cy="50" r="2.6" fill="#111827"/>` +
+      `<ellipse cx="50" cy="64" rx="5.5" ry="4" fill="#111827"/><path d="M50 68 L50 71 M45 73 Q50 76 55 73" stroke="#111827" stroke-width="2" fill="none"/>` +
+      enCheeks(66, 22),
+    koala: () =>
+      `<circle cx="20" cy="34" r="19" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/><circle cx="80" cy="34" r="19" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>` +
+      `<circle cx="20" cy="34" r="11" fill="#f9fafb"/><circle cx="80" cy="34" r="11" fill="#f9fafb"/>` +
+      `<circle cx="50" cy="56" r="31" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>` +
+      `<ellipse cx="50" cy="62" rx="10" ry="13" fill="#1f2937"/><ellipse cx="47" cy="57" rx="3" ry="4" fill="#4b5563"/>` +
+      `<path d="M44 78 Q50 81 56 78" stroke="#1f2937" stroke-width="2" fill="none"/>` +
+      enEyes(48, 15, 5) + enCheeks(70, 22),
+    tiger: () =>
+      `<circle cx="26" cy="24" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2"/><circle cx="74" cy="24" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2"/>` +
+      `<circle cx="26" cy="24" r="5" fill="#fff"/><circle cx="74" cy="24" r="5" fill="#fff"/>` +
+      `<circle cx="50" cy="54" r="33" fill="#f97316" stroke="#7c2d12" stroke-width="2"/>` +
+      `<path d="M50 22 L50 32 M42 24 L44 32 M58 24 L56 32 M18 50 L28 52 M18 60 L28 60 M82 50 L72 52 M82 60 L72 60" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>` +
+      `<ellipse cx="40" cy="68" rx="13" ry="10" fill="#fff"/><ellipse cx="60" cy="68" rx="13" ry="10" fill="#fff"/>` +
+      `<path d="M45 61 L55 61 L50 66 Z" fill="#be185d"/><path d="M50 66 L50 70 M44 72 Q50 76 56 72" stroke="#1f2937" stroke-width="2" fill="none"/>` +
+      enEyes(48, 11, 5.5)
+  };
+
+  const EN_BADGES = { yes: '✅', no: '❌', q: '❓', run: '🚫🏃', eat: '🍖', going: '❓➡️', shrug: '🤷', cute: '💕', right: '👍' };
+
+  // pic: { a: 動物, n: 幾隻, far: 遠處(those)/近處(these), badge }
+  function enPictureSVG(pic) {
+    const W = 360, H = 190;
+    const n = pic.n || 1, far = !!pic.far;
+    const size = far ? 62 : (n === 1 ? 150 : n === 2 ? 118 : 100);
+    const gap = far ? size * 0.92 : size * 0.88;
+    const total = (n - 1) * gap + size;
+    const x0 = (W - total) / 2 + (far ? 40 : 0);
+    const y = far ? 46 : (H - size) / 2 + 4;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">`;
+    // 背景：遠處有草地和柵欄，近處是一大片草地
+    s += far
+      ? `<rect width="${W}" height="${H}" rx="18" fill="#e0f2fe"/><path d="M0 120 Q90 96 180 112 T360 104 L360 190 L0 190 Z" fill="#bbf7d0"/>` +
+        `<path d="M0 150 L360 150" stroke="#d97706" stroke-width="4"/>` + Array.from({ length: 13 }, (_, i) => `<rect x="${i * 30 + 6}" y="136" width="6" height="22" rx="2" fill="#f59e0b"/>`).join('')
+      : `<rect width="${W}" height="${H}" rx="18" fill="#fef9c3"/><path d="M0 150 Q180 130 360 150 L360 190 L0 190 Z" fill="#bbf7d0"/>`;
+    for (let i = 0; i < n; i++) {
+      const k = size / 100;
+      const yy = y + (far ? (i % 2) * 10 : (i % 2) * 6);
+      s += `<g transform="translate(${(x0 + i * gap).toFixed(1)} ${yy.toFixed(1)}) scale(${k.toFixed(3)})">${EN_ANIMALS[pic.a]()}</g>`;
+    }
+    // 指著動物的手：these 在旁邊往下指，those 從左下往遠處指
+    s += far
+      ? `<text x="22" y="150" font-size="44">👉</text>`
+      : (pic.point ? `<text x="${W - 58}" y="44" font-size="38">👇</text>` : '');
+    if (pic.badge) s += `<text x="${W - 12}" y="${H - 14}" font-size="40" text-anchor="end">${EN_BADGES[pic.badge] || pic.badge}</text>`;
+    return s + '</svg>';
+  }
+
+  // ==============================
+  // 英文跟讀：課本內容（Unit 6）
+  // ==============================
+  const EN_UNITS = [{
+    id: 'u6',
+    title: 'Unit 6 · Are These Horses?',
+    sections: [
+      { id: 'vocab', name: '📖 單字', items: [
+        { pic: { a: 'horse', n: 2 }, show: 'horse(s)', target: 'horse', say: 'horse. horses.', zh: '馬' },
+        { pic: { a: 'donkey', n: 2 }, show: 'donkey(s)', target: 'donkey', say: 'donkey. donkeys.', zh: '驢子' },
+        { pic: { a: 'bear', n: 2 }, show: 'bear(s)', target: 'bear', say: 'bear. bears.', zh: '熊' },
+        { pic: { a: 'lion', n: 2 }, show: 'lion(s)', target: 'lion', say: 'lion. lions.', zh: '獅子' },
+        { pic: { a: 'giraffe', n: 2 }, show: 'giraffe(s)', target: 'giraffe', say: 'giraffe. giraffes.', zh: '長頸鹿' },
+        { pic: { a: 'panda', n: 2 }, show: 'panda(s)', target: 'panda', say: 'panda. pandas.', zh: '熊貓' },
+        { pic: { a: 'koala', n: 2 }, show: 'koala(s)', target: 'koala', say: 'koala. koalas.', zh: '無尾熊' }
+      ] },
+      { id: 'learn', name: '💬 課文', items: [
+        { pic: { a: 'lion', n: 3, far: true, badge: 'q' }, show: 'Are those lions?', zh: '那些是獅子嗎？' },
+        { pic: { a: 'lion', n: 3, far: true, badge: 'yes' }, show: 'Yes, they are.', zh: '是的，牠們是。' },
+        { pic: { a: 'donkey', n: 3, point: true, badge: 'q' }, show: 'Are these horses?', zh: '這些是馬嗎？' },
+        { pic: { a: 'donkey', n: 3, point: true, badge: 'no' }, show: "No, they aren't. They're donkeys.", zh: '不，牠們不是。牠們是驢子。' }
+      ] },
+      { id: 'A', name: '🗣️ 對話 A', items: [
+        { who: 'A', pic: { a: 'bear', n: 3, far: true, badge: 'q' }, show: 'Are those bears?', zh: '那些是熊嗎？' },
+        { who: 'B', pic: { a: 'bear', n: 3, far: true, badge: 'run' }, show: "Yes, they are. Don't run!", zh: '是的，牠們是。不要跑！' }
+      ] },
+      { id: 'B', name: '🗣️ 對話 B', items: [
+        { who: 'A', pic: { a: 'lion', n: 3, far: true, badge: 'q' }, show: 'Are those tigers?', zh: '那些是老虎嗎？' },
+        { who: 'B', pic: { a: 'lion', n: 3, far: true, badge: 'no' }, show: "No, they aren't. They're lions.", zh: '不，牠們不是。牠們是獅子。' },
+        { who: 'A', pic: { a: 'lion', n: 3, far: true, badge: '🍖❓' }, show: 'Are they hungry?', zh: '牠們餓了嗎？' },
+        { who: 'B', pic: { a: 'lion', n: 3, far: true, badge: 'eat' }, show: 'Yes, they are. They want to eat.', zh: '是的，牠們想吃東西。' }
+      ] },
+      { id: 'C', name: '🗣️ 對話 C', items: [
+        { who: 'A', pic: { a: 'giraffe', n: 3, point: true, badge: 'q' }, show: 'Are these giraffes?', zh: '這些是長頸鹿嗎？' },
+        { who: 'B', pic: { a: 'giraffe', n: 3, point: true, badge: 'yes' }, show: 'Yes, they are.', zh: '是的，牠們是。' },
+        { who: 'A', pic: { a: 'giraffe', n: 3, badge: 'going' }, show: 'Where are they going?', zh: '牠們要去哪裡？' },
+        { who: 'B', pic: { a: 'giraffe', n: 3, badge: 'shrug' }, show: "I don't know.", zh: '我不知道。' }
+      ] },
+      { id: 'D', name: '🗣️ 對話 D', items: [
+        { who: 'A', pic: { a: 'bear', n: 3, point: true, badge: 'q' }, show: 'Are these bears?', zh: '這些是熊嗎？' },
+        { who: 'B', pic: { a: 'bear', n: 3, point: true, badge: 'yes' }, show: 'Yes, they are.', zh: '是的，牠們是。' },
+        { who: 'A', pic: { a: 'bear', n: 3, badge: 'cute' }, show: "They're so cute!", zh: '牠們好可愛！' },
+        { who: 'B', pic: { a: 'bear', n: 3, badge: 'right' }, show: "You're right!", zh: '你說得對！' }
+      ] }
+    ]
+  }];
+
+  // ==============================
+  // 英文跟讀：一頁一題的流程
+  // ==============================
+  const en = {
+    unit: 0, k: 0, order: [], done: {}, stars: {}, tries: 0,
+    listening: false, rec: null, activated: false, rate: 0.62, voiceName: ''
+  };
+  try { en.stars = JSON.parse(localStorage.getItem('enStars') || '{}') || {}; } catch (e) {}
+  try { en.done = JSON.parse(localStorage.getItem('enDone') || '{}') || {}; } catch (e) {}
+  try {
+    const v = JSON.parse(localStorage.getItem('enVoice') || '{}');
+    if (v.rate) en.rate = v.rate;
+    if (v.name) en.voiceName = v.name;
+  } catch (e) {}
+  const EN_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function enUnit() { return EN_UNITS[en.unit]; }
+  function enBuildOrder() {
+    en.order = [];
+    enUnit().sections.forEach((sec, s) => sec.items.forEach((_, i) => en.order.push({ s, i })));
+  }
+  function enKeyAt(k) { const o = en.order[k]; return `${enUnit().id}.${enUnit().sections[o.s].id}.${o.i}`; }
+  function enItemAt(k) { const o = en.order[k]; return enUnit().sections[o.s].items[o.i]; }
+  function enItem() { return enItemAt(en.k); }
+  function enTarget(it) { return it.target || it.show; }
+  function enDoneCount() { return en.order.filter((_, k) => en.done[enKeyAt(k)]).length; }
+  function enSave() {
+    try {
+      localStorage.setItem('enStars', JSON.stringify(en.stars));
+      localStorage.setItem('enDone', JSON.stringify(en.done));
+      localStorage.setItem('enVoice', JSON.stringify({ rate: en.rate, name: en.voiceName }));
+    } catch (e) {}
+  }
+
+  // ---------- 聲音：優先選最像真人的美式英文 ----------
+  let enVoice = null;
+  function enUSVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    return speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+  }
+  function enVoiceScore(v) {
+    const n = v.name;
+    let sc = 0;
+    if (/premium|進階/i.test(n)) sc += 100;
+    if (/enhanced|加強/i.test(n)) sc += 80;
+    if (/natural|neural|online/i.test(n)) sc += 90;
+    if (/Ava|Zoe|Evan|Nathan|Joelle|Noelle|Samantha|Allison|Susan|Tom/i.test(n)) sc += 20;
+    if (/Aria|Jenny|Guy|Michelle|Ana/i.test(n)) sc += 25;
+    if (/Google US English/i.test(n)) sc += 30;
+    if (/Fred|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i.test(n)) sc -= 200;
+    return sc;
+  }
+  function enPickVoice() {
+    const vs = enUSVoices();
+    if (en.voiceName) {
+      const chosen = vs.find(v => v.name === en.voiceName);
+      if (chosen) return chosen;
+    }
+    return vs.slice().sort((a, b) => enVoiceScore(b) - enVoiceScore(a))[0] || null;
+  }
+  function enFillVoiceList() {
+    const sel = document.getElementById('enVoiceSel');
+    const vs = enUSVoices().sort((a, b) => enVoiceScore(b) - enVoiceScore(a)).filter(v => enVoiceScore(v) > -100);
+    sel.innerHTML = vs.length ? '' : '<option>（這台裝置沒有美式英文聲音）</option>';
+    vs.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.name;
+      o.textContent = v.name + (enVoiceScore(v) >= 80 ? ' ⭐ 推薦' : '');
+      if (enVoice && v.name === enVoice.name) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+  if ('speechSynthesis' in window) {
+    enVoice = enPickVoice();
+    speechSynthesis.onvoiceschanged = () => { enVoice = enPickVoice(); enFillVoiceList(); };
+  }
+
+  function enSpeakText(text, rate, onEnd) {
+    if (!('speechSynthesis' in window)) { if (onEnd) setTimeout(onEnd, 300); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    if (enVoice) u.voice = enVoice;
+    u.rate = rate;
+    let ended = false;
+    const fin = () => { if (ended) return; ended = true; if (onEnd) onEnd(); };
+    u.onend = fin;
+    u.onerror = fin;
+    // 有些瀏覽器不會觸發 onend，保險用計時器
+    setTimeout(fin, 1500 + text.length * 160 / rate);
+    speechSynthesis.speak(u);
+  }
+
+  function enWordSpans() { return [...document.querySelectorAll('#enText .w')]; }
+
+  // 念整句；念完自動開麥克風讓小朋友跟著念
+  function enSpeak(thenListen) {
+    enStopMic();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const it = enItem();
+    const spans = enWordSpans();
+    spans.forEach(s => s.classList.remove('ok', 'miss'));
+    spans.forEach(s => s.classList.add('speak'));
+    const mic = document.getElementById('enMic');
+    mic.classList.add('wait');
+    mic.textContent = '👂 先聽老師念…';
+    enSpeakText(it.say || it.show, en.rate, () => {
+      spans.forEach(s => s.classList.remove('speak'));
+      mic.classList.remove('wait');
+      mic.textContent = EN_SR ? '🎤 換我念' : '✋ 我念好了';
+      if (thenListen && EN_SR) setTimeout(() => enStartMic(true), 350);
+      else document.getElementById('enResult').textContent = EN_SR ? '換你念！按 🎤' : '換你大聲念，念完按 ✋';
+    });
+  }
+
+  function enSpeakSlow() {
+    enStopMic();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const spans = enWordSpans();
+    let i = 0;
+    const next = () => {
+      spans.forEach(s => s.classList.remove('speak'));
+      if (i >= spans.length) return;
+      spans[i].classList.add('speak');
+      const w = spans[i].textContent.replace(/\(s\)/, '').replace(/[^A-Za-z']/g, '');
+      i++;
+      enSpeakText(w, Math.max(0.45, en.rate - 0.1), () => setTimeout(next, 450));
+    };
+    next();
+  }
+
+  // ---------- 一題 ----------
+  function enShow(k, autoplay) {
+    en.k = Math.max(0, Math.min(en.order.length - 1, k));
+    en.tries = 0;
+    const it = enItem(), o = en.order[en.k], sec = enUnit().sections[o.s];
+    const textEl = document.getElementById('enText');
+    textEl.innerHTML = '';
+    it.show.split(' ').forEach(w => {
+      const sp = document.createElement('span');
+      sp.className = 'w'; sp.textContent = w;
+      textEl.appendChild(sp);
+      textEl.appendChild(document.createTextNode(' '));
+    });
+    document.getElementById('enPic').innerHTML = it.pic ? enPictureSVG(it.pic) : '';
+    document.getElementById('enZh').textContent = it.zh;
+    document.getElementById('enSecTag').textContent = sec.name;
+    document.getElementById('enWho').textContent = it.who ? `👤 ${it.who} 說` : '';
+    document.getElementById('enHeard').textContent = '';
+    document.getElementById('enResult').textContent = '';
+    document.getElementById('enCard').classList.remove('good', 'bad', 'listen');
+    document.getElementById('enStamp').classList.remove('show');
+    document.getElementById('enSkip').style.display = 'none';
+    enUpdateProgress();
+    if (autoplay && en.activated) setTimeout(() => enSpeak(true), 300);
+  }
+
+  function enUpdateProgress() {
+    const n = en.order.length, d = enDoneCount();
+    document.getElementById('enBar').style.width = `${(d / n) * 100}%`;
+    document.getElementById('enNum').textContent = `第 ${en.k + 1} 題／共 ${n} 題　✅ ${d}`;
+    document.getElementById('enTopProgress').textContent = `${d}/${n}`;
+    const total = Object.values(en.stars).reduce((a, b) => a + b, 0);
+    document.getElementById('enTotal').textContent = total;
+    const btn = document.getElementById('enGameBtn');
+    const ok = d === n;
+    btn.classList.toggle('locked', !ok);
+    btn.textContent = ok ? '🔨 打地鼠 GO！' : '🔨 打地鼠 🔒';
+  }
+
+  function enNextUndone() {
+    const n = en.order.length;
+    for (let j = 1; j <= n; j++) {
+      const k = (en.k + j) % n;
+      if (!en.done[enKeyAt(k)]) return k;
+    }
+    return -1;
+  }
+
+  function enMarkDone(stars) {
+    const key = enKeyAt(en.k);
+    en.done[key] = true;
+    if (stars > (en.stars[key] || 0)) en.stars[key] = stars;
+    enSave();
+    enUpdateProgress();
+    setTimeout(() => {
+      if (en.listening) return;
+      const next = enNextUndone();
+      if (next === -1) {
+        playWinSound();
+        document.getElementById('enWinModal').classList.add('show');
+      } else enShow(next, true);
+    }, 1600);
+  }
+
+  // ---------- 判斷念得對不對 ----------
+  function enStopMic() {
+    if (en.rec) { try { en.rec.abort(); } catch (e) {} }
+    en.rec = null;
+    en.listening = false;
+    document.getElementById('enCard').classList.remove('listen');
+    const mic = document.getElementById('enMic');
+    mic.classList.remove('listening');
+    if (!mic.classList.contains('wait')) mic.textContent = EN_SR ? '🎤 換我念' : '✋ 我念好了';
+  }
+
+  function enJudge(candidates) {
+    const it = enItem();
+    const r = enBestMatch(enTarget(it), candidates);
+    const stars = enStars(r.ratio, r);
+    const heard = r.heard || candidates[0] || '';
+    document.getElementById('enHeard').textContent = heard ? `👂 聽到你說：「${heard}」` : '';
+    const spans = enWordSpans();
+    if (!it.target) {
+      let k = 0;
+      spans.forEach(sp => {
+        const cnt = enNormalize(sp.textContent).length;
+        const ok = cnt === 0 || r.hit.slice(k, k + cnt).every(Boolean);
+        k += cnt;
+        sp.classList.remove('ok', 'miss'); sp.classList.add(ok ? 'ok' : 'miss');
+      });
+    } else spans.forEach(s => { s.classList.remove('ok', 'miss'); s.classList.add(stars ? 'ok' : 'miss'); });
+
+    const card = document.getElementById('enCard');
+    if (stars > 0) {
+      playCorrectSound();
+      card.classList.add('good');
+      const stamp = document.getElementById('enStamp');
+      stamp.textContent = stars === 3 ? '💮' : '👍';
+      stamp.classList.add('show');
+      document.getElementById('enResult').textContent =
+        `${'⭐'.repeat(stars)} ${stars === 3 ? 'Great job! 超標準！' : stars === 2 ? 'Good! 很好！' : 'OK! 念出來了！'}`;
+      enMarkDone(stars);
+    } else {
+      en.tries++;
+      playWrongSound();
+      card.classList.remove('bad'); void card.offsetWidth; card.classList.add('bad');
+      if (en.tries >= 3) {
+        document.getElementById('enResult').textContent = '💪 有點難喔！可以再試，或按「先跳過」';
+        document.getElementById('enSkip').style.display = '';
+      } else {
+        document.getElementById('enResult').textContent = heard
+          ? '🔁 紅色的字再念清楚一點，再聽一次～'
+          : '🔁 沒聽清楚，再聽一次，大聲跟著念～';
+        setTimeout(() => enSpeak(true), 1300);
+      }
+    }
+  }
+
+  function enStartMic(auto) {
+    en.activated = true;
+    if (!EN_SR) { enJudge([enTarget(enItem())]); return; }
+    if (en.listening) { enStopMic(); return; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    let rec;
+    try { rec = new EN_SR(); } catch (e) { return; }
+    rec.lang = 'en-US';
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+    rec.continuous = false;
+    en.rec = rec;
+    en.listening = true;
+    let finals = [], gotFinal = false, errMsg = '';
+    const mic = document.getElementById('enMic');
+    mic.classList.remove('wait');
+    mic.classList.add('listening');
+    mic.textContent = '👂 換你念！我在聽…';
+    document.getElementById('enCard').classList.add('listen');
+    document.getElementById('enHeard').textContent = '';
+    document.getElementById('enResult').textContent = '🗣️ 大聲跟著念！';
+    rec.onresult = (e) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) { gotFinal = true; for (let k = 0; k < res.length; k++) finals.push(res[k].transcript); }
+        else interim += res[0].transcript;
+      }
+      if (interim) document.getElementById('enHeard').textContent = `👂 ${interim}…`;
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        errMsg = auto ? '👉 按下面的 🎤 開始念' : '🎤 請允許使用麥克風（iPad：設定 › 一般 › 鍵盤 › 開啟「聽寫」）';
+      } else if (e.error === 'no-speech') errMsg = '🔇 沒聽到聲音，按 🎤 再念一次！';
+    };
+    rec.onend = () => {
+      if (en.rec !== rec) return;
+      enStopMic();
+      if (gotFinal && finals.length) enJudge(finals);
+      else document.getElementById('enResult').textContent = errMsg || '🔇 沒聽到聲音，按 🎤 再念一次！';
+    };
+    try { rec.start(); } catch (e) {
+      enStopMic();
+      document.getElementById('enResult').textContent = '👉 按下面的 🎤 開始念';
+    }
+    setTimeout(() => { if (en.rec === rec) { try { rec.stop(); } catch (e) {} } }, 9000);
+  }
+
+  // ---------- 按鈕 ----------
+  document.getElementById('enStartBtn').addEventListener('click', () => {
+    en.activated = true;
+    document.getElementById('enStart').classList.add('hide');
+    enSpeak(true);
+  });
+  document.getElementById('enListen').addEventListener('click', () => { en.activated = true; enSpeak(true); });
+  document.getElementById('enSlow').addEventListener('click', () => { en.activated = true; enSpeakSlow(); });
+  document.getElementById('enMic').addEventListener('click', () => {
+    if (document.getElementById('enMic').classList.contains('wait')) return;
+    enStartMic(false);
+  });
+  document.getElementById('enSkip').addEventListener('click', () => {
+    enStopMic();
+    document.getElementById('enResult').textContent = '⏭️ 先跳過，等一下再練！';
+    enMarkDone(0);
+  });
+  document.getElementById('enPic').addEventListener('click', () => {
+    en.activated = true;
+    const pic = document.getElementById('enPic');
+    pic.classList.remove('tap'); void pic.offsetWidth; pic.classList.add('tap');
+    enSpeak(true);
+  });
+  document.getElementById('enText').addEventListener('click', () => { en.activated = true; enSpeak(true); });
+
+  // 聲音設定
+  function enMarkRate() {
+    document.querySelectorAll('#enVoicePanel [data-rate]').forEach(b => b.classList.toggle('on', Number(b.dataset.rate) === en.rate));
+  }
+  document.getElementById('enVoiceBtn').addEventListener('click', () => {
+    enStopMic();
+    enFillVoiceList(); enMarkRate();
+    document.getElementById('enVoicePanel').classList.add('show');
+  });
+  document.getElementById('enVoiceSel').addEventListener('change', (e) => {
+    en.voiceName = e.target.value;
+    enVoice = enPickVoice();
+    enSave();
+    enSpeakText('Are these horses?', en.rate);
+  });
+  document.querySelectorAll('#enVoicePanel [data-rate]').forEach(b => b.addEventListener('click', () => {
+    en.rate = Number(b.dataset.rate); enSave(); enMarkRate();
+    enSpeakText('Are these horses?', en.rate);
+  }));
+  document.getElementById('enVoiceTest').addEventListener('click', () => {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    enSpeakText('Are these horses? No, they aren\'t. They\'re donkeys.', en.rate);
+  });
+  document.getElementById('enVoiceClose').addEventListener('click', () => document.getElementById('enVoicePanel').classList.remove('show'));
+
+  // ---------- 全部念完 → 打地鼠 ----------
+  function enStartGame() {
+    if (enDoneCount() < en.order.length) {
+      playWrongSound();
+      const left = en.order.length - enDoneCount();
+      document.getElementById('enResult').textContent = `🔒 還有 ${left} 題沒念完，全部念完才能玩打地鼠喔！`;
+      return;
+    }
+    document.getElementById('enWinModal').classList.remove('show');
+    enStopMic();
+    openWhackGame(() => {
+      // 玩完回來，從第一題重新開始新一輪
+      en.done = {};
+      enSave();
+      enShow(0, false);
+      document.getElementById('enStart').classList.remove('hide');
+    });
+  }
+  document.getElementById('enGameBtn').addEventListener('click', enStartGame);
+  document.getElementById('enPlayBtn').addEventListener('click', enStartGame);
+
+  enBuildOrder();
+  (function () {
+    let first = en.order.findIndex((_, k) => !en.done[enKeyAt(k)]);
+    if (first === -1) first = 0;
+    enShow(first, false);
+    enStopMic();
+  })();
+
+  // ==============================
+  // 動物打地鼠
+  // ==============================
+  const wh = { active: false, score: 0, time: 40, timer: null, spawn: null, onDone: null, back: null };
+  let whackBest = 0;
+  try { whackBest = Number(localStorage.getItem('whackBest')) || 0; } catch (e) {}
+  const WH_ANIMALS = ['horse', 'donkey', 'bear', 'lion', 'giraffe', 'panda', 'koala', 'tiger'];
+  const WH_BEE = `<svg viewBox="0 0 100 100"><ellipse cx="32" cy="34" rx="16" ry="22" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" transform="rotate(-30 32 34)"/><ellipse cx="68" cy="34" rx="16" ry="22" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" transform="rotate(30 68 34)"/><ellipse cx="50" cy="60" rx="34" ry="28" fill="#facc15" stroke="#1f2937" stroke-width="3"/><rect x="34" y="32" width="9" height="56" fill="#1f2937"/><rect x="57" y="32" width="9" height="56" fill="#1f2937"/><circle cx="40" cy="58" r="6" fill="#fff"/><circle cx="60" cy="58" r="6" fill="#fff"/><circle cx="41" cy="59" r="3" fill="#111"/><circle cx="61" cy="59" r="3" fill="#111"/><path d="M42 72 Q50 66 58 72" stroke="#111" stroke-width="3" fill="none"/></svg>`;
+
+  function whBuild() {
+    const field = document.getElementById('whackField');
+    field.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const h = document.createElement('div');
+      h.className = 'hole';
+      h.innerHTML = '<div class="mole"></div><div class="grass"></div>';
+      const m = h.querySelector('.mole');
+      m.addEventListener('pointerdown', (e) => { e.preventDefault(); whHit(h, m); });
+      field.appendChild(h);
+    }
+  }
+
+  function whPop(h, text, color) {
+    const p = document.createElement('div');
+    p.className = 'whack-pop';
+    p.textContent = text;
+    if (color) p.style.color = color;
+    p.style.left = '40%'; p.style.top = '20%';
+    h.appendChild(p);
+    setTimeout(() => p.remove(), 700);
+  }
+
+  function whHit(h, m) {
+    if (!wh.active || !m.classList.contains('up') || m.dataset.hit) return;
+    m.dataset.hit = '1';
+    if (m.dataset.kind === 'bee') {
+      wh.score = Math.max(0, wh.score - 15);
+      playTone(160, 'sawtooth', 0.25, 0, 0.1);
+      whPop(h, '-15 🐝', '#fecaca');
+    } else {
+      wh.score += 10;
+      playTone(620, 'triangle', 0.1, 0, 0.12);
+      playTone(930, 'triangle', 0.1, 0.05, 0.1);
+      whPop(h, '+10');
+      // 打到動物時念出牠的英文名字
+      if (Math.random() < 0.5) enSpeakText(m.dataset.kind, 0.9);
+    }
+    m.classList.remove('up');
+    m.classList.add('bonk');
+    setTimeout(() => { m.classList.remove('bonk'); delete m.dataset.hit; }, 320);
+    document.getElementById('whackScore').textContent = wh.score;
+  }
+
+  function whSpawn() {
+    if (!wh.active) return;
+    const holes = [...document.querySelectorAll('#whackField .hole')];
+    const free = holes.filter(h => !h.querySelector('.mole').classList.contains('up'));
+    if (free.length) {
+      const h = free[Math.floor(Math.random() * free.length)];
+      const m = h.querySelector('.mole');
+      const isBee = Math.random() < 0.18;
+      const kind = isBee ? 'bee' : WH_ANIMALS[Math.floor(Math.random() * WH_ANIMALS.length)];
+      m.dataset.kind = kind;
+      m.innerHTML = isBee ? WH_BEE : `<svg viewBox="0 0 100 100">${EN_ANIMALS[kind]()}</svg>`;
+      m.classList.add('up');
+      const stay = Math.max(550, 1200 - (40 - wh.time) * 15);
+      setTimeout(() => m.classList.remove('up'), stay);
+    }
+    const gap = Math.max(380, 850 - (40 - wh.time) * 12);
+    wh.spawn = setTimeout(whSpawn, gap);
+  }
+
+  function whEnd() {
+    wh.active = false;
+    clearInterval(wh.timer); clearTimeout(wh.spawn);
+    if (wh.score > whackBest) { whackBest = wh.score; try { localStorage.setItem('whackBest', String(whackBest)); } catch (e) {} }
+    document.getElementById('whackFinal').textContent = wh.score;
+    document.getElementById('whackBest').textContent = `🏆 最高分：${whackBest}`;
+    document.getElementById('whackOver').classList.add('show');
+    playWinSound();
+    let sec = 4;
+    const cd = document.getElementById('whackCountdown');
+    cd.textContent = `${sec} 秒後回到英文…`;
+    wh.back = setInterval(() => {
+      sec--;
+      if (sec <= 0) { closeWhackGame(); return; }
+      cd.textContent = `${sec} 秒後回到英文…`;
+    }, 1000);
+  }
+
+  function openWhackGame(onDone) {
+    wh.onDone = onDone;
+    wh.score = 0; wh.time = 40; wh.active = true;
+    whBuild();
+    document.getElementById('whackScore').textContent = 0;
+    document.getElementById('whackTime').textContent = wh.time;
+    document.getElementById('whackOver').classList.remove('show');
+    document.getElementById('whackScreen').classList.add('show');
+    wh.timer = setInterval(() => {
+      wh.time--;
+      document.getElementById('whackTime').textContent = wh.time;
+      if (wh.time <= 0) whEnd();
+    }, 1000);
+    setTimeout(whSpawn, 600);
+  }
+
+  function closeWhackGame() {
+    wh.active = false;
+    clearInterval(wh.timer); clearTimeout(wh.spawn); clearInterval(wh.back);
+    document.getElementById('whackOver').classList.remove('show');
+    document.getElementById('whackScreen').classList.remove('show');
+    const cb = wh.onDone; wh.onDone = null;
+    if (cb) cb();
+  }
+  document.getElementById('whackExit').addEventListener('click', closeWhackGame);
+  document.getElementById('whackBack').addEventListener('click', closeWhackGame);
+
   // 分頁切換
   function switchTab(tab) {
+    if (!['abacus', 'zhuyin', 'english'].includes(tab)) tab = 'abacus';
     document.body.classList.toggle('tab-zhuyin', tab === 'zhuyin');
+    document.body.classList.toggle('tab-english', tab === 'english');
+    if (tab !== 'english') { enStopMic(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     try { localStorage.setItem('activeTab', tab); } catch (e) {}
     requestAnimationFrame(() => {
@@ -3666,7 +4650,7 @@
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   window.addEventListener('resize', () => requestAnimationFrame(zyResize));
 
-  zyNewRound();
+  zyNewRound(zyLoadRoundDone());
   let savedTab = 'abacus';
   try { savedTab = localStorage.getItem('activeTab') || 'abacus'; } catch (e) {}
   switchTab(savedTab);
