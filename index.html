@@ -168,6 +168,9 @@
       min-width: 0;
     }
 
+    .next-car { font-size: 10px; font-weight: 900; color: #475569; white-space: nowrap; margin-top: 1px; }
+    .next-car .g { opacity: .35; filter: grayscale(1); }
+    .next-car .g.ok { opacity: 1; filter: none; }
     .garage-label {
       font-size: 12px;
       font-weight: 900;
@@ -1004,7 +1007,7 @@
     }
     .bee-screen.show { display: flex; }
     .bee-stage { position: relative; flex: 1; overflow: hidden; touch-action: none; }
-    #beeCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    #beeCanvas, #santaCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
     .bee-tip {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
       background: rgba(255,255,255,0.9); color: #334155; font-weight: 800; font-size: 14px;
@@ -1120,8 +1123,8 @@
     .en-voice-card [data-rate].on { background: var(--primary); box-shadow: 0 3px 0 #b4533a; }
     .en-voice-tip { font-size: 13px; color: #64748b; text-align: left; line-height: 1.5; margin: 10px 0; }
 
-    /* ===== 打地鼠 ===== */
-    .whack-screen { position: fixed; inset: 0; z-index: 210; background: #86efac; display: none; flex-direction: column; overflow: hidden; }
+    /* ===== 遊戲畫面（聖誕老公公接禮物） ===== */
+    .whack-screen { position: fixed; inset: 0; z-index: 210; background: #0c1445; display: none; flex-direction: column; overflow: hidden; }
     .whack-screen.show { display: flex; }
     .whack-field {
       flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
@@ -1150,6 +1153,39 @@
       .en-card { flex: none; min-height: 420px; }
       .en-pic { height: 180px; flex: none; max-height: none; }
     }
+    /* ===== 改裝車庫 ===== */
+    .mod-screen { position: fixed; inset: 0; z-index: 230; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 12px; }
+    .mod-screen.show { display: flex; }
+    .mod-card { width: min(1100px, 100%); height: min(760px, 100%); background: var(--bg-paper); border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+    .mod-head { display: flex; align-items: center; gap: 12px; }
+    .mod-title { font-size: 24px; font-weight: 900; color: var(--dark); }
+    .mod-parts { margin-left: auto; background: #fff; border: 2px solid #e6d5ac; border-radius: 50px; padding: 5px 14px; font-weight: 900; font-size: 17px; }
+    .mod-parts b { color: var(--primary); font-size: 20px; }
+    .mod-body { flex: 1; min-height: 0; display: flex; gap: 12px; }
+    .mod-left { flex: 1.1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .mod-preview { flex: 1; min-height: 160px; background: radial-gradient(circle at 50% 60%, #fff, #e0f2fe); border: 3px solid #93c5fd; border-radius: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .mod-preview img { width: 88%; max-height: 92%; object-fit: contain; }
+    .mod-preview img.pop { animation: picBounce .45s ease; }
+    .mod-name { text-align: center; font-size: 22px; font-weight: 900; color: var(--primary); }
+    .mod-cars { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .mod-car { flex: 0 0 74px; border: 2px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 3px; cursor: pointer; text-align: center; font-size: 10px; font-weight: 800; }
+    .mod-car img { width: 100%; height: 34px; object-fit: contain; display: block; }
+    .mod-car.sel { border-color: var(--primary); background: #ffedd5; }
+    .mod-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .mod-tabs { display: flex; gap: 6px; }
+    .mod-tab { flex: 1; border: 2px solid #cbd5e1; background: #fff; border-radius: 12px; padding: 9px 4px; font-size: 16px; font-weight: 900; cursor: pointer; color: var(--dark); }
+    .mod-tab.active { border-color: #3b82f6; background: #dbeafe; color: #1d4ed8; }
+    .mod-opts { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; align-content: start; background: #fff; border: 2px solid #e6d5ac; border-radius: 14px; padding: 8px; }
+    .mod-opt { position: relative; border: 3px solid #e2e8f0; border-radius: 14px; padding: 6px 4px; text-align: center; cursor: pointer; background: #f8fafc; font-size: 12px; font-weight: 900; color: #334155; }
+    .mod-opt .sw { width: 46px; height: 46px; border-radius: 50%; margin: 2px auto 4px; border: 3px solid rgba(0,0,0,.15); }
+    .mod-opt img { width: 100%; height: 44px; object-fit: contain; display: block; }
+    .mod-opt.on { border-color: #16a34a; background: #dcfce7; }
+    .mod-opt.locked { opacity: .75; }
+    .mod-opt .lock { position: absolute; top: 3px; right: 5px; font-size: 11px; background: #fef3c7; border-radius: 50px; padding: 1px 5px; }
+    .mod-msg { min-height: 22px; text-align: center; font-weight: 800; color: #475569; }
+    .part-toast { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -20px); z-index: 400; background: #facc15; color: #713f12; font-weight: 900; font-size: 22px; padding: 12px 22px; border-radius: 50px; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+    .part-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (orientation: portrait) { .mod-body { flex-direction: column; } .mod-left { flex: none; } .mod-preview { height: 200px; flex: none; } }
   </style>
 </head>
 <body>
@@ -1178,8 +1214,9 @@
       <div class="status-msg english-only">🔊 聽 → 🗣️ 念 → 大人按 ✅ 或 Enter</div>
       <div class="progress-pill english-only"><span id="enTopProgress">0/25</span> 題</div>
       <div class="progress-pill english-only">⭐ <span id="enTotal">0</span></div>
-      <button class="btn-pill english-only bee-lock-btn locked" id="enGameBtn">🔨 打地鼠 🔒</button>
+      <button class="btn-pill english-only bee-lock-btn locked" id="enGameBtn">🎅 接禮物 🔒</button>
       <button class="btn-pill abacus-only" id="newSheetBtn">🔄 換題</button>
+      <button class="btn-pill" id="garageBtn">🔧 改車 🔩<span id="partCount">0</span></button>
       <button class="btn-pill" id="soundBtn">🔊 開</button>
     </div>
   </div>
@@ -1187,7 +1224,7 @@
   <!-- 壓縮版車庫 + 賽道並排 -->
   <div class="compact-dock abacus-only">
     <div class="garage-strip">
-      <div class="garage-label">🚗 車庫(<span id="carCount">1</span>/<span id="carTotal">20</span>)</div>
+      <div class="garage-label">🚗 車庫(<span id="carCount">1</span>/<span id="carTotal">20</span>)<div class="next-car" id="nextCarProg" title="三個遊戲都玩過一次就解鎖一台新車"></div></div>
       <div class="garage-slots" id="garageSlots"></div>
     </div>
     <div class="track-box">
@@ -1245,7 +1282,7 @@
       <div class="en-start-card">
         <div style="font-size:64px;">🦁🐼🐨</div>
         <h2 style="margin:6px 0;">English 跟我念</h2>
-        <p style="margin:0 0 12px; color:#475569; font-weight:700;">先聽老師念 → 換你大聲念 → 大人按 ✅（或 Enter）下一題<br>整課 25 題念完就能玩打地鼠！左邊可以選題型。</p>
+        <p style="margin:0 0 12px; color:#475569; font-weight:700;">先聽老師念 → 換你大聲念 → 大人按 ✅（或 Enter）下一題<br>整課 25 題念完就能玩聖誕老公公接禮物！左邊可以選題型。</p>
         <button class="btn-big" id="enStartBtn">▶ 開始</button>
       </div>
     </div>
@@ -1311,7 +1348,44 @@
     <p style="margin:0; color:#475569; font-size:16px;" id="winDesc">獲得一台全新的交通工具！</p>
     <div class="big-car"><img id="winCarEmoji" alt=""></div>
     <div style="font-size:20px; font-weight:900; color:var(--primary); margin-bottom:10px;" id="winCarName">閃電跑車</div>
-    <button class="btn-big" id="playRaceBtn">🏎️ 開新車去賽車！</button>
+    <button class="btn-big" id="playRaceBtn">🏎️ 開車去比賽！</button>
+  </div>
+</div>
+
+<div class="mod-screen" id="modScreen">
+  <div class="mod-card">
+    <div class="mod-head">
+      <div class="mod-title">🔧 改裝車庫</div>
+      <div class="mod-parts">🔩 零件 <b id="modParts">0</b> 個</div>
+      <button class="rc-btn rc-btn-exit" id="modClose">✕ 關閉</button>
+    </div>
+    <div class="mod-body">
+      <div class="mod-left">
+        <div class="mod-preview"><img id="modPreview" alt=""></div>
+        <div class="mod-name" id="modName">閃電紅</div>
+        <div class="mod-cars" id="modCars"></div>
+        <button class="zy-btn gray" id="modReset" style="width:100%; flex:none;">↩️ 改回原廠樣子</button>
+      </div>
+      <div class="mod-right">
+        <div class="mod-tabs">
+          <button class="mod-tab active" data-modtab="rim">🛞 輪框</button>
+          <button class="mod-tab" data-modtab="color">🎨 車身</button>
+          <button class="mod-tab" data-modtab="kind">🏎️ 車型</button>
+        </div>
+        <div class="mod-opts" id="modOpts"></div>
+        <div class="mod-msg" id="modMsg">玩完一個遊戲就能拿到 1 個零件 🔩，用 1 個零件解鎖新樣式！</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="part-toast" id="partToast">🔩 獲得 1 個零件！可以去改車囉</div>
+
+<div class="modal-overlay" id="newCarModal" style="z-index:300;">
+  <div class="modal-card">
+    <h2 style="margin:0 0 6px; font-size:26px;">🎉 三個遊戲都玩過了，解鎖新車！</h2>
+    <div class="big-car"><img id="newCarImg" alt=""></div>
+    <div style="font-size:22px; font-weight:900; color:var(--primary); margin-bottom:10px;" id="newCarName"></div>
+    <button class="btn-big" id="newCarOk">太棒了！</button>
   </div>
 </div>
 
@@ -1375,28 +1449,33 @@
 <div class="modal-overlay" id="enWinModal">
   <div class="modal-card">
     <h2 style="margin:0 0 8px; font-size:26px;">🎉 全部念完了！</h2>
-    <p style="margin:0; color:#475569; font-size:16px;">Great job! 你的英文好棒，去玩打地鼠吧！</p>
-    <div style="font-size:72px; margin:8px 0;">🔨🦁</div>
-    <button class="btn-big" id="enPlayBtn">🔨 去玩打地鼠！</button>
+    <p style="margin:0; color:#475569; font-size:16px;">Great job! 聖誕老公公來了，去幫他接禮物吧！</p>
+    <div style="font-size:72px; margin:8px 0;">🎅🎁</div>
+    <button class="btn-big" id="enPlayBtn">🎅 去接禮物！</button>
   </div>
 </div>
 
 <div class="whack-screen" id="whackScreen">
   <div class="rc-hud">
-    <div class="rc-title">🔨 動物打地鼠</div>
+    <div class="rc-title">🎅 聖誕老公公接禮物</div>
     <div class="rc-stats">
-      <div class="rc-chip">⏱️ <span id="whackTime">40</span> 秒</div>
-      <div class="rc-chip">⭐ <span id="whackScore">0</span> 分</div>
+      <div class="rc-chip" id="santaLives">❤️❤️❤️</div>
+      <div class="rc-chip">⏱️ <span id="whackTime">45</span> 秒</div>
+      <div class="rc-chip">🎁 <span id="whackScore">0</span> 分</div>
     </div>
     <div class="rc-btns"><button class="rc-btn rc-btn-exit" id="whackExit">🔤 回到英文</button></div>
   </div>
-  <div style="position:relative; flex:1; display:flex;">
-    <div class="whack-field" id="whackField" style="flex:1;"></div>
-    <div class="bee-tip" style="top:8px;">👆 動物跑出來就打！不要打到蜜蜂 🐝</div>
+  <div class="bee-stage" id="santaStage">
+    <canvas id="santaCanvas"></canvas>
+    <div class="bee-tip">👆 手指左右滑動，用袋子接住禮物！小心雪球 ❄️</div>
+    <div class="rc-steer-controls">
+      <button class="steer-btn" id="santaLeft">◀</button>
+      <button class="steer-btn" id="santaRight">▶</button>
+    </div>
     <div class="rc-gameover" id="whackOver">
       <div class="rc-gameover-card">
-        <h2 style="margin:0 0 8px; font-size:28px;">⏰ 時間到！</h2>
-        <p style="font-size:20px; font-weight:800; color:#334155; margin:8px 0;">得分：<span id="whackFinal" style="color:var(--primary);">0</span> 分</p>
+        <h2 style="margin:0 0 8px; font-size:28px;" id="santaOverTitle">⏰ 時間到！</h2>
+        <p style="font-size:20px; font-weight:800; color:#334155; margin:8px 0;">接到禮物：<span id="whackFinal" style="color:var(--primary);">0</span> 分</p>
         <p style="font-size:14px; color:#64748b; margin:4px 0 6px;" id="whackBest"></p>
         <p style="font-size:15px; font-weight:800; color:var(--primary); margin:0 0 10px;" id="whackCountdown"></p>
         <button class="btn-big" id="whackBack">🔤 馬上回到英文</button>
@@ -1481,12 +1560,15 @@
 
   function carSVG(v) {
     const C = v.color, A = v.accent;
+    const RIM = v.rim || '#cbd5e1';
+    const ST = v.stripe || (v.kind === 'race' ? '#2563eb' : '#f8fafc');
+    const NUM = v.num || 1;
     const dk = shadeHex(C, -0.38), lt = shadeHex(C, 0.4);
     const p = [];
     const defs = `<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${lt}"/><stop offset=".5" stop-color="${C}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
       <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".6" stop-color="#0c4a6e"/><stop offset="1" stop-color="#082f49"/></linearGradient>
-      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".55" stop-color="#cbd5e1"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs>`;
+      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shadeHex(RIM, 0.6)}"/><stop offset=".55" stop-color="${RIM}"/><stop offset="1" stop-color="${shadeHex(RIM, -0.28)}"/></linearGradient></defs>`;
     const path = (d, f, s, w = 1.4) => p.push(`<path d="${d}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>`);
     const body = (d) => path(d, 'url(#b)', dk, 1.6);
     const glass = (d) => path(d, 'url(#g)', '#0f172a', 1);
@@ -1498,7 +1580,7 @@
         `<circle cx="${cx}" cy="${cy}" r="${r * 0.66}" fill="url(#m)" stroke="#64748b" stroke-width=".8"/>`;
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-        s += `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * r * 0.6).toFixed(1)}" y2="${(cy + Math.sin(a) * r * 0.6).toFixed(1)}" stroke="#64748b" stroke-width="1.6"/>`;
+        s += `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * r * 0.6).toFixed(1)}" y2="${(cy + Math.sin(a) * r * 0.6).toFixed(1)}" stroke="${shadeHex(RIM, -0.45)}" stroke-width="1.6"/>`;
       }
       s += `<circle cx="${cx}" cy="${cy}" r="${r * 0.18}" fill="#334155"/>`;
       p.push(s);
@@ -1554,8 +1636,8 @@
       case 'race':
         body('M5 50 Q4 40 12 37 L30 34 Q48 21 66 20 Q78 20 86 27 L116 38 Q123 41 122 50 Z');
         glass('M46 33 Q56 24 66 23 Q76 23 82 29 L83 33 Z');
-        p.push(`<path d="M8 45 L120 41" stroke="${v.stripe}" stroke-width="5"/><path d="M8 40 L120 36" stroke="${A}" stroke-width="2.5"/>`);
-        p.push(`<circle cx="64" cy="42" r="7" fill="#fff" stroke="#111827" stroke-width="1.2"/><text x="64" y="45.2" font-size="${v.num > 9 ? 7.5 : 9}" font-weight="900" fill="#111827" text-anchor="middle" font-family="Arial">${v.num}</text>`);
+        p.push(`<path d="M8 45 L120 41" stroke="${ST}" stroke-width="5"/><path d="M8 40 L120 36" stroke="${A}" stroke-width="2.5"/>`);
+        p.push(`<circle cx="64" cy="42" r="7" fill="#fff" stroke="#111827" stroke-width="1.2"/><text x="64" y="45.2" font-size="${NUM > 9 ? 7.5 : 9}" font-weight="900" fill="#111827" text-anchor="middle" font-family="Arial">${NUM}</text>`);
         path('M5 25 L24 25 L24 28.5 L5 28.5 Z', '#111827'); path('M12 28.5 L14 35 L16 35 L16 28.5 Z', '#111827');
         gloss('M58 22 Q68 20.5 78 23');
         lights(112, 40, 6, 39);
@@ -1572,7 +1654,7 @@
       case 'muscle':
         body('M6 50 L6 38 Q6 34 12 34 L40 32 Q50 21 62 21 L80 21 Q86 21 90 31 L116 34 Q122 35 122 42 L122 50 Z');
         glass('M48 31 Q54 24 62 24 L70 24 L70 31 Z'); glass('M73 24 L80 24 Q84 24 86 31 L73 31 Z');
-        p.push(`<path d="M90 31 L122 35 M92 34 L122 38" stroke="${v.stripe}" stroke-width="2.5"/><path d="M6 37 L40 35 M6 40 L40 38" stroke="${v.stripe}" stroke-width="2.5"/>`);
+        p.push(`<path d="M90 31 L122 35 M92 34 L122 38" stroke="${ST}" stroke-width="2.5"/><path d="M6 37 L40 35 M6 40 L40 38" stroke="${ST}" stroke-width="2.5"/>`);
         path('M4 32 L16 32 L16 35 L4 35 Z', A);
         gloss('M54 22.5 L82 22.5');
         path('M118 37 l4 0 l0 4 l-4 0 Z', '#fef9c3', '#a16207', .8);
@@ -1586,8 +1668,9 @@
 
   const CAR_IMG_CACHE = {};
   function carImgSrc(v) {
-    if (!CAR_IMG_CACHE[v.id]) CAR_IMG_CACHE[v.id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(carSVG(v));
-    return CAR_IMG_CACHE[v.id];
+    const key = [v.id, v.kind, v.color, v.rim || '', v.stripe || '', v.num || ''].join('|');
+    if (!CAR_IMG_CACHE[key]) CAR_IMG_CACHE[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(carSVG(v));
+    return CAR_IMG_CACHE[key];
   }
 
   const state = {
@@ -1597,7 +1680,8 @@
     activeVehicle: 0,
     activeIndex: 0,
     questions: [],
-    bestDist: 0
+    bestDist: 0,
+    played: []   // 這一輪已經玩過的遊戲：race 賽車、bee 小蜜蜂、santa 接禮物
   };
 
   // 記住已收集的車子（重新整理網頁也不會不見）
@@ -1608,12 +1692,13 @@
       if (d.unlockedCount >= 1) state.unlockedCount = Math.min(d.unlockedCount, VEHICLES.length);
       if (d.activeVehicle >= 0 && d.activeVehicle < state.unlockedCount) state.activeVehicle = d.activeVehicle;
       if (d.bestDist > 0) state.bestDist = d.bestDist;
+      if (Array.isArray(d.played)) state.played = d.played.filter(g => ['race', 'bee', 'santa'].includes(g));
     } catch (e) {}
   }
   function saveGarage() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
-        unlockedCount: state.unlockedCount, activeVehicle: state.activeVehicle, bestDist: state.bestDist
+        unlockedCount: state.unlockedCount, activeVehicle: state.activeVehicle, bestDist: state.bestDist, played: state.played
       }));
     } catch (e) {}
   }
@@ -2034,6 +2119,7 @@
   // 車庫與進度軌道
   // ==============================
   function renderTopGarage() {
+    renderNextCarProg();
     const slotsWrap = document.getElementById('garageSlots');
     slotsWrap.innerHTML = '';
     document.getElementById('carCount').textContent = state.unlockedCount;
@@ -2066,6 +2152,151 @@
       if (selected) requestAnimationFrame(() => slot.scrollIntoView({ block: 'nearest', inline: 'center' }));
     });
   }
+
+  // ==============================
+  // 改裝車庫：零件、輪框、車身顏色、車型
+  // ==============================
+  const VEHICLE_BASE = VEHICLES.map(v => ({ ...v }));
+  const MOD_RIMS = [
+    { id: '', name: '原廠銀', c: '#cbd5e1' }, { id: '#facc15', name: '黃金', c: '#facc15' }, { id: '#1f2937', name: '酷黑', c: '#1f2937' },
+    { id: '#ef4444', name: '火焰紅', c: '#ef4444' }, { id: '#3b82f6', name: '海洋藍', c: '#3b82f6' }, { id: '#84cc16', name: '螢光綠', c: '#84cc16' },
+    { id: '#f472b6', name: '甜甜粉', c: '#f472b6' }, { id: '#a855f7', name: '魔法紫', c: '#a855f7' }, { id: '#f97316', name: '橘子', c: '#f97316' }
+  ];
+  const MOD_COLORS = [
+    { id: '', name: '原廠色' }, { id: '#dc2626', name: '紅色' }, { id: '#f97316', name: '橘色' }, { id: '#facc15', name: '黃色' },
+    { id: '#16a34a', name: '綠色' }, { id: '#0ea5e9', name: '天空藍' }, { id: '#1d4ed8', name: '深藍' }, { id: '#7c3aed', name: '紫色' },
+    { id: '#ec4899', name: '粉紅' }, { id: '#1f2937', name: '黑色' }, { id: '#f1f5f9', name: '白色' }, { id: '#d97706', name: '金色' }, { id: '#94a3b8', name: '銀色' }
+  ];
+  const MOD_KINDS = [
+    { id: '', name: '原廠車型' }, { id: 'wedge', name: '尖頭超跑' }, { id: 'curvy', name: '流線跑車' }, { id: 'hyper', name: '大尾翼' },
+    { id: 'race', name: '賽道車' }, { id: 'roadster', name: '敞篷車' }, { id: 'muscle', name: '肌肉車' }, { id: 'police', name: '警車' }
+  ];
+  const mod = { parts: 0, owned: [], cars: {}, sel: 0, tab: 'rim' };
+  try {
+    const d = JSON.parse(localStorage.getItem('carMods') || '{}');
+    mod.parts = d.parts || 0; mod.owned = d.owned || []; mod.cars = d.cars || {};
+  } catch (e) {}
+  function modSave() {
+    try { localStorage.setItem('carMods', JSON.stringify({ parts: mod.parts, owned: mod.owned, cars: mod.cars })); } catch (e) {}
+  }
+
+  // 把改裝套用到車子上（車庫、軌道、賽車都會用到改過的樣子）
+  function applyCarMods() {
+    VEHICLE_BASE.forEach((base, i) => {
+      const m = mod.cars[base.id] || {};
+      const v = { ...base };
+      if (m.kind) v.kind = m.kind;
+      if (m.color) v.color = m.color;
+      if (m.rim) v.rim = m.rim;
+      if (v.kind === 'race' && !v.num) v.num = i + 1;
+      VEHICLES[i] = v;
+    });
+  }
+  applyCarMods();
+
+  function modUpdateCounts() {
+    document.getElementById('partCount').textContent = mod.parts;
+    document.getElementById('modParts').textContent = mod.parts;
+  }
+
+  let partToastTimer = null;
+  function awardPart() {
+    mod.parts++;
+    modSave();
+    modUpdateCounts();
+    const t = document.getElementById('partToast');
+    t.classList.add('show');
+    playTone(988, 'triangle', 0.12, 0.2, 0.12);
+    playTone(1319, 'triangle', 0.18, 0.32, 0.12);
+    clearTimeout(partToastTimer);
+    partToastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function modOptList() { return mod.tab === 'rim' ? MOD_RIMS : mod.tab === 'color' ? MOD_COLORS : MOD_KINDS; }
+  function modKey(id) { return `${mod.tab}:${id}`; }
+  function modOwned(id) { return id === '' || mod.owned.includes(modKey(id)); }
+
+  function modRender() {
+    const v = VEHICLES[mod.sel];
+    const prev = document.getElementById('modPreview');
+    prev.src = carImgSrc(v);
+    document.getElementById('modName').textContent = v.name;
+    const cars = document.getElementById('modCars');
+    cars.innerHTML = '';
+    for (let i = 0; i < state.unlockedCount; i++) {
+      const c = document.createElement('div');
+      c.className = `mod-car ${i === mod.sel ? 'sel' : ''}`;
+      c.innerHTML = `<img src="${carImgSrc(VEHICLES[i])}" alt=""><div>${VEHICLES[i].name}</div>`;
+      c.addEventListener('click', () => { mod.sel = i; modRender(); });
+      cars.appendChild(c);
+    }
+    document.querySelectorAll('[data-modtab]').forEach(b => b.classList.toggle('active', b.dataset.modtab === mod.tab));
+    const cur = (mod.cars[VEHICLE_BASE[mod.sel].id] || {})[mod.tab] || '';
+    const wrap = document.getElementById('modOpts');
+    wrap.innerHTML = '';
+    modOptList().forEach(o => {
+      const owned = modOwned(o.id);
+      const el = document.createElement('div');
+      el.className = `mod-opt ${cur === o.id ? 'on' : ''} ${owned ? '' : 'locked'}`;
+      let pic;
+      if (mod.tab === 'kind') {
+        const base = VEHICLE_BASE[mod.sel];
+        const tmp = { ...VEHICLES[mod.sel], id: base.id + '-k-' + (o.id || 'orig'), kind: o.id || base.kind };
+        if (tmp.kind === 'race' && !tmp.num) tmp.num = mod.sel + 1;
+        pic = `<img src="${carImgSrc(tmp)}" alt="">`;
+      } else {
+        const col = o.id || (mod.tab === 'rim' ? '#cbd5e1' : VEHICLE_BASE[mod.sel].color);
+        pic = `<div class="sw" style="background:${col}"></div>`;
+      }
+      el.innerHTML = `${owned ? '' : '<span class="lock">🔒🔩1</span>'}${pic}<div>${o.name}</div>`;
+      el.addEventListener('click', () => modPick(o));
+      wrap.appendChild(el);
+    });
+    modUpdateCounts();
+  }
+
+  function modPick(o) {
+    const msg = document.getElementById('modMsg');
+    if (!modOwned(o.id)) {
+      if (mod.parts < 1) {
+        playWrongSound();
+        msg.textContent = '🔩 零件不夠喔！寫完題目去玩遊戲，就能拿到零件';
+        return;
+      }
+      mod.parts--;
+      mod.owned.push(modKey(o.id));
+      msg.textContent = `🎉 用 1 個零件解鎖了「${o.name}」！所有車都可以用`;
+      playWinSound();
+    } else {
+      playTone(660, 'triangle', 0.1, 0, 0.1);
+      msg.textContent = `換成「${o.name}」囉！`;
+    }
+    const id = VEHICLE_BASE[mod.sel].id;
+    mod.cars[id] = { ...(mod.cars[id] || {}), [mod.tab]: o.id };
+    modSave();
+    applyCarMods();
+    modRender();
+    const img = document.getElementById('modPreview');
+    img.classList.remove('pop'); void img.offsetWidth; img.classList.add('pop');
+    renderTopGarage();
+    updateTrackUI();
+  }
+
+  function openGarage() {
+    mod.sel = Math.min(state.activeVehicle, state.unlockedCount - 1);
+    document.getElementById('modMsg').textContent = '玩完一個遊戲就能拿到 1 個零件 🔩，用 1 個零件解鎖新樣式！';
+    modRender();
+    document.getElementById('modScreen').classList.add('show');
+  }
+  document.getElementById('garageBtn').addEventListener('click', openGarage);
+  document.getElementById('modClose').addEventListener('click', () => document.getElementById('modScreen').classList.remove('show'));
+  document.querySelectorAll('[data-modtab]').forEach(b => b.addEventListener('click', () => { mod.tab = b.dataset.modtab; modRender(); }));
+  document.getElementById('modReset').addEventListener('click', () => {
+    delete mod.cars[VEHICLE_BASE[mod.sel].id];
+    modSave(); applyCarMods(); modRender(); renderTopGarage(); updateTrackUI();
+    document.getElementById('modMsg').textContent = '已經改回原廠樣子（解鎖過的樣式還在）';
+  });
+  modUpdateCounts();
 
   // ---------- 大人手動解鎖車子（密碼 000） ----------
   const CAR_UNLOCK_PW = '000';
@@ -2107,6 +2338,7 @@
     document.getElementById('carUnlockMsg').textContent = all ? '🎉 20 台全部解鎖了！' : '🎉 解鎖成功！';
     setTimeout(() => { document.getElementById('carUnlockMsg').style.color = '#dc2626'; closeCarUnlock(); }, 1100);
   }
+  document.getElementById('newCarOk').addEventListener('click', () => document.getElementById('newCarModal').classList.remove('show'));
   document.getElementById('carUnlockOne').addEventListener('click', () => tryCarUnlock(false));
   document.getElementById('carUnlockAll').addEventListener('click', () => tryCarUnlock(true));
   document.getElementById('carUnlockCancel').addEventListener('click', closeCarUnlock);
@@ -2625,6 +2857,7 @@
   }
 
   function triggerRacingGameOver() {
+    if (!rc.gameOver) { awardPart(); gamePlayed('race'); }
     rc.gameOver = true;
     stopRacingEngineSound();
     const d = Math.floor(rc.dist);
@@ -3120,32 +3353,57 @@
 
   function showWinModal() {
     playWinSound();
-    const modal = document.getElementById('winModal');
-    const winTitle = document.getElementById('winTitle');
-    const winDesc = document.getElementById('winDesc');
-    const winEmoji = document.getElementById('winCarEmoji');
-    const winName = document.getElementById('winCarName');
+    const cur = VEHICLES[state.activeVehicle];
+    document.getElementById('winTitle').textContent = '🎉 整張 10 題全對！';
+    document.getElementById('winDesc').textContent = state.unlockedCount < VEHICLES.length
+      ? '開車去比賽吧！🏎️ 賽車、🐝 小蜜蜂、🎅 接禮物三個遊戲都玩過一次，就能解鎖一台新車！'
+      : `車庫的 ${VEHICLES.length} 台車都收集滿了，你是珠心算小達人！`;
+    document.getElementById('winCarEmoji').src = carImgSrc(cur);
+    document.getElementById('winCarName').textContent = cur.name;
+    renderTopGarage();
+    updateTrackUI();
+    document.getElementById('winModal').classList.add('show');
+  }
 
-    if (state.unlockedCount < VEHICLES.length) {
-      const newCar = VEHICLES[state.unlockedCount];
+  // ---------- 三個遊戲都玩過一次 → 解鎖一台新車 ----------
+  const GAME_LIST = [['race', '🏎️', '賽車'], ['bee', '🐝', '小蜜蜂'], ['santa', '🎅', '接禮物']];
+  function renderNextCarProg() {
+    const el = document.getElementById('nextCarProg');
+    if (!el) return;
+    if (state.unlockedCount >= VEHICLES.length) { el.textContent = '全部收集完成！'; return; }
+    el.innerHTML = '下一台：' + GAME_LIST.map(([id, ic]) => `<span class="g ${state.played.includes(id) ? 'ok' : ''}">${ic}</span>`).join('');
+  }
+  function gamePlayed(id) {
+    if (!state.played.includes(id)) state.played.push(id);
+    let unlocked = null;
+    if (GAME_LIST.every(([g]) => state.played.includes(g)) && state.unlockedCount < VEHICLES.length) {
+      unlocked = VEHICLES[state.unlockedCount];
       state.unlockedCount++;
       state.activeVehicle = state.unlockedCount - 1;
-      winTitle.textContent = '🎉 整張 10 題全對，解鎖新車！';
-      winDesc.textContent = '太棒了！上面車庫多了一台新車，點它就能出發去賽車躲障礙物喔！';
-      winEmoji.src = carImgSrc(newCar);
-      winName.textContent = newCar.name;
-    } else {
-      const cur = VEHICLES[state.activeVehicle];
-      winTitle.textContent = '🏆 滿分抵達終點！';
-      winDesc.textContent = `車庫的 ${VEHICLES.length} 台車都收集滿了，你是珠心算小達人！`;
-      winEmoji.src = carImgSrc(cur);
-      winName.textContent = cur.name;
+      state.played = [];
     }
     saveGarage();
     renderTopGarage();
     updateTrackUI();
-    modal.classList.add('show');
+    if (unlocked) {
+      setTimeout(() => {
+        playWinSound();
+        document.getElementById('newCarImg').src = carImgSrc(unlocked);
+        document.getElementById('newCarName').textContent = unlocked.name;
+        document.getElementById('newCarModal').classList.add('show');
+      }, 900);
+    } else if (state.unlockedCount < VEHICLES.length) {
+      const left = GAME_LIST.filter(([g]) => !state.played.includes(g)).map(([, ic, n]) => ic + n).join('、');
+      const t = document.getElementById('partToast');
+      setTimeout(() => {
+        t.textContent = `🚗 再玩 ${left} 就能解鎖新車！`;
+        t.classList.add('show');
+        clearTimeout(partToastTimer);
+        partToastTimer = setTimeout(() => { t.classList.remove('show'); t.textContent = '🔩 獲得 1 個零件！可以去改車囉'; }, 2600);
+      }, 2700);
+    }
   }
+
 
   document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -3595,6 +3853,7 @@
 
   let beeBackTimer = null;
   function beeGameOver() {
+    if (!bg.over) { awardPart(); gamePlayed('bee'); }
     bg.over = true;
     if (bg.score > beeBestScore) {
       beeBestScore = bg.score;
@@ -4556,7 +4815,7 @@
     const btn = document.getElementById('enGameBtn');
     const ok = d === n;
     btn.classList.toggle('locked', !ok);
-    btn.textContent = ok ? '🔨 打地鼠 GO！' : '🔨 打地鼠 🔒';
+    btn.textContent = ok ? '🎅 接禮物 GO！' : '🎅 接禮物 🔒';
   }
 
   function enNextUndone() {
@@ -4810,12 +5069,12 @@
   });
   document.getElementById('enVoiceClose').addEventListener('click', () => document.getElementById('enVoicePanel').classList.remove('show'));
 
-  // ---------- 全部念完 → 打地鼠 ----------
+  // ---------- 全部念完 → 聖誕老公公接禮物 ----------
   function enStartGame() {
     if (enRoundDoneCount() < en.round.length) {
       playWrongSound();
       const left = en.round.length - enRoundDoneCount();
-      document.getElementById('enResult').textContent = `🔒 還有 ${left} 題沒念完，全部念完就能玩打地鼠喔！`;
+      document.getElementById('enResult').textContent = `🔒 還有 ${left} 題沒念完，全部念完就能玩聖誕老公公接禮物喔！`;
       const k = en.rdone.findIndex(d => !d);
       if (k !== -1 && k !== en.rpos) enShowPos(k, false);
       return;
@@ -4853,89 +5112,280 @@
   })();
 
   // ==============================
-  // 動物打地鼠
+  // 聖誕老公公接禮物（原創）
   // ==============================
-  const wh = { active: false, score: 0, time: 40, timer: null, spawn: null, onDone: null, back: null };
+  const sg = { active: false, over: false, w: 0, h: 0, dpr: 1, onDone: null, animId: 0, back: null };
+  const santaCanvas = document.getElementById('santaCanvas');
   let whackBest = 0;
-  try { whackBest = Number(localStorage.getItem('whackBest')) || 0; } catch (e) {}
-  const WH_ANIMALS = ['horse', 'donkey', 'bear', 'lion', 'giraffe', 'panda', 'koala', 'tiger'];
-  const WH_BEE = `<svg viewBox="0 0 100 100"><ellipse cx="32" cy="34" rx="16" ry="22" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" transform="rotate(-30 32 34)"/><ellipse cx="68" cy="34" rx="16" ry="22" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="3" transform="rotate(30 68 34)"/><ellipse cx="50" cy="60" rx="34" ry="28" fill="#facc15" stroke="#1f2937" stroke-width="3"/><rect x="34" y="32" width="9" height="56" fill="#1f2937"/><rect x="57" y="32" width="9" height="56" fill="#1f2937"/><circle cx="40" cy="58" r="6" fill="#fff"/><circle cx="60" cy="58" r="6" fill="#fff"/><circle cx="41" cy="59" r="3" fill="#111"/><circle cx="61" cy="59" r="3" fill="#111"/><path d="M42 72 Q50 66 58 72" stroke="#111" stroke-width="3" fill="none"/></svg>`;
+  try { whackBest = Number(localStorage.getItem('santaBest')) || 0; } catch (e) {}
+  const SG_TIME = 45;
+  const SG_GIFT_COLORS = [['#ef4444', '#fde047'], ['#22c55e', '#ef4444'], ['#3b82f6', '#f8fafc'], ['#a855f7', '#fde047'], ['#f97316', '#22c55e'], ['#ec4899', '#f8fafc']];
 
-  function whBuild() {
-    const field = document.getElementById('whackField');
-    field.innerHTML = '';
-    for (let i = 0; i < 9; i++) {
-      const h = document.createElement('div');
-      h.className = 'hole';
-      h.innerHTML = '<div class="mole"></div><div class="grass"></div>';
-      const m = h.querySelector('.mole');
-      m.addEventListener('pointerdown', (e) => { e.preventDefault(); whHit(h, m); });
-      field.appendChild(h);
+  function sgResize() {
+    const r = santaCanvas.getBoundingClientRect();
+    sg.dpr = window.devicePixelRatio || 1;
+    sg.w = r.width; sg.h = r.height;
+    santaCanvas.width = Math.round(r.width * sg.dpr);
+    santaCanvas.height = Math.round(r.height * sg.dpr);
+  }
+  function sgU() { return Math.max(30, Math.min(56, sg.w / 16)); }
+
+  function sgHUD() {
+    document.getElementById('santaLives').textContent = '❤️'.repeat(Math.max(0, sg.lives)) || '💔';
+    document.getElementById('whackScore').textContent = sg.score;
+    document.getElementById('whackTime').textContent = Math.max(0, Math.ceil(sg.time));
+  }
+
+  function sgReset() {
+    sgResize();
+    sg.over = false; sg.score = 0; sg.lives = 3; sg.time = SG_TIME;
+    sg.x = sg.w / 2; sg.tx = sg.x; sg.left = false; sg.right = false;
+    sg.items = []; sg.parts = []; sg.pops = []; sg.spawnT = 0.6; sg.t = 0; sg.hurt = 0; sg.tilt = 0;
+    sg.snow = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + 0.8, v: Math.random() * 0.05 + 0.03 }));
+    document.getElementById('whackOver').classList.remove('show');
+    sgHUD();
+  }
+
+  function sgSpawn() {
+    const u = sgU();
+    const progress = 1 - sg.time / SG_TIME;
+    const r = Math.random();
+    let kind = 'gift';
+    if (r < 0.18 + progress * 0.12) kind = 'snow';
+    else if (r > 0.9) kind = 'gold';
+    const size = kind === 'snow' ? u * 0.6 : kind === 'gold' ? u * 0.85 : u * (0.75 + Math.random() * 0.25);
+    sg.items.push({
+      kind, size, x: size + Math.random() * (sg.w - size * 2), y: -size,
+      v: sg.h * (0.22 + progress * 0.25 + Math.random() * 0.08), rot: (Math.random() - 0.5) * 0.6,
+      spin: (Math.random() - 0.5) * 2, col: SG_GIFT_COLORS[Math.floor(Math.random() * SG_GIFT_COLORS.length)]
+    });
+  }
+
+  function sgBurst(x, y, color, n = 14) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 180;
+      sg.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.7, color });
     }
   }
 
-  function whPop(h, text, color) {
-    const p = document.createElement('div');
-    p.className = 'whack-pop';
-    p.textContent = text;
-    if (color) p.style.color = color;
-    p.style.left = '40%'; p.style.top = '20%';
-    h.appendChild(p);
-    setTimeout(() => p.remove(), 700);
+  function sgUpdate(dt) {
+    const u = sgU();
+    sg.t += dt;
+    for (const s of sg.snow) { s.y += s.v * dt; s.x += Math.sin(sg.t + s.y * 6) * 0.0006; if (s.y > 1) { s.y = 0; s.x = Math.random(); } }
+    if (sg.over) return;
+    sg.time -= dt;
+    if (sg.time <= 0) { sgHUD(); sgEnd(true); return; }
+
+    const speed = sg.w * 1.1;
+    if (sg.left) sg.tx = sg.x - speed * 0.15;
+    if (sg.right) sg.tx = sg.x + speed * 0.15;
+    sg.tx = Math.max(u * 1.2, Math.min(sg.w - u * 1.2, sg.tx));
+    const d = sg.tx - sg.x;
+    const step = Math.sign(d) * Math.min(Math.abs(d), speed * dt);
+    sg.x += step;
+    sg.tilt += ((step / Math.max(dt, 0.001)) / speed * 0.25 - sg.tilt) * Math.min(1, dt * 10);
+
+    sg.spawnT -= dt;
+    if (sg.spawnT <= 0) {
+      sgSpawn();
+      const progress = 1 - sg.time / SG_TIME;
+      sg.spawnT = Math.max(0.38, 0.95 - progress * 0.5) * (0.7 + Math.random() * 0.6);
+    }
+
+    // 袋口位置（聖誕老公公把袋子舉在頭上）
+    const sackY = sgSackY(u), sackW = u * 1.9;
+    for (const it of sg.items) {
+      it.y += it.v * dt;
+      it.rot += it.spin * dt;
+      if (!it.done && it.y > sackY - it.size * 0.4 && it.y < sackY + u * 0.6 && Math.abs(it.x - sg.x) < sackW / 2 + it.size * 0.3) {
+        it.done = true;
+        if (it.kind === 'snow') {
+          if (sg.hurt <= 0) {
+            sg.lives--; sg.hurt = 1.2;
+            playTone(170, 'sawtooth', 0.25, 0, 0.1);
+            sgBurst(it.x, it.y, '#e0f2fe', 16);
+            sg.pops.push({ x: it.x, y: it.y, text: '❄️ 哎呀！', life: 0.9, color: '#bae6fd' });
+            if (sg.lives <= 0) { sgHUD(); sgEnd(false); return; }
+          }
+        } else {
+          const pts = it.kind === 'gold' ? 30 : 10;
+          sg.score += pts;
+          playTone(it.kind === 'gold' ? 880 : 660, 'triangle', 0.1, 0, 0.12);
+          playTone(it.kind === 'gold' ? 1320 : 990, 'triangle', 0.12, 0.06, 0.1);
+          sgBurst(it.x, sackY, it.kind === 'gold' ? '#fde047' : it.col[0]);
+          sg.pops.push({ x: it.x, y: sackY - u * 0.5, text: `+${pts}`, life: 0.8, color: it.kind === 'gold' ? '#fde047' : '#fff' });
+        }
+        sgHUD();
+      }
+    }
+    sg.items = sg.items.filter(it => !it.done && it.y < sg.h + it.size);
+    for (const p of sg.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }
+    sg.parts = sg.parts.filter(p => p.life > 0);
+    for (const p of sg.pops) { p.y -= 60 * dt; p.life -= dt; }
+    sg.pops = sg.pops.filter(p => p.life > 0);
+    if (sg.hurt > 0) sg.hurt -= dt;
+    if (Math.floor(sg.time + dt) !== Math.floor(sg.time)) sgHUD();
   }
 
-  function whHit(h, m) {
-    if (!wh.active || !m.classList.contains('up') || m.dataset.hit) return;
-    m.dataset.hit = '1';
-    if (m.dataset.kind === 'bee') {
-      wh.score = Math.max(0, wh.score - 15);
-      playTone(160, 'sawtooth', 0.25, 0, 0.1);
-      whPop(h, '-15 🐝', '#fecaca');
+  function sgSackY(u) { return sg.h - u * 0.55 - u * 4.2; }
+
+  function sgDrawGift(ctx, it) {
+    const s = it.size;
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(it.rot);
+    if (it.kind === 'snow') {
+      const g = ctx.createRadialGradient(-s * 0.15, -s * 0.15, s * 0.05, 0, 0, s * 0.5);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#bfdbfe');
+      ctx.fillStyle = g; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, s * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath(); ctx.arc(-s * 0.15, -s * 0.05, s * 0.06, 0, Math.PI * 2); ctx.arc(s * 0.15, -s * 0.05, s * 0.06, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, s * 0.2, s * 0.12, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
     } else {
-      wh.score += 10;
-      playTone(620, 'triangle', 0.1, 0, 0.12);
-      playTone(930, 'triangle', 0.1, 0.05, 0.1);
-      whPop(h, '+10');
-      // 打到動物時念出牠的英文名字
-      if (Math.random() < 0.5) enPlayClip(enWordClip(m.dataset.kind), m.dataset.kind, null, 0.9);
+      const [body, rib] = it.kind === 'gold' ? ['#facc15', '#ef4444'] : it.col;
+      if (it.kind === 'gold') { ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18; }
+      ctx.fillStyle = body; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-s / 2, -s * 0.38, s, s * 0.8, 5); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = shadeHex(body, 0.25);
+      ctx.beginPath(); ctx.roundRect(-s * 0.56, -s * 0.5, s * 1.12, s * 0.22, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rib;
+      ctx.fillRect(-s * 0.09, -s * 0.5, s * 0.18, s * 0.92);
+      ctx.fillRect(-s / 2, -s * 0.02, s, s * 0.14);
+      // 蝴蝶結
+      ctx.beginPath(); ctx.ellipse(-s * 0.18, -s * 0.6, s * 0.18, s * 0.11, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.18, -s * 0.6, s * 0.18, s * 0.11, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -s * 0.56, s * 0.08, 0, Math.PI * 2); ctx.fill();
+      if (it.kind === 'gold') { ctx.fillStyle = '#fff'; ctx.font = `${s * 0.35}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', 0, s * 0.18); }
     }
-    m.classList.remove('up');
-    m.classList.add('bonk');
-    setTimeout(() => { m.classList.remove('bonk'); delete m.dataset.hit; }, 320);
-    document.getElementById('whackScore').textContent = wh.score;
+    ctx.restore();
   }
 
-  function whSpawn() {
-    if (!wh.active) return;
-    const holes = [...document.querySelectorAll('#whackField .hole')];
-    const free = holes.filter(h => !h.querySelector('.mole').classList.contains('up'));
-    if (free.length) {
-      const h = free[Math.floor(Math.random() * free.length)];
-      const m = h.querySelector('.mole');
-      const isBee = Math.random() < 0.18;
-      const kind = isBee ? 'bee' : WH_ANIMALS[Math.floor(Math.random() * WH_ANIMALS.length)];
-      m.dataset.kind = kind;
-      m.innerHTML = isBee ? WH_BEE : `<svg viewBox="0 0 100 100">${EN_ANIMALS[kind]()}</svg>`;
-      m.classList.add('up');
-      const stay = Math.max(550, 1200 - (40 - wh.time) * 15);
-      setTimeout(() => m.classList.remove('up'), stay);
-    }
-    const gap = Math.max(380, 850 - (40 - wh.time) * 12);
-    wh.spawn = setTimeout(whSpawn, gap);
+  function sgDrawSanta(ctx, x, u) {
+    const groundY = sg.h - u * 0.55;
+    ctx.save();
+    ctx.translate(x, groundY);
+    ctx.rotate(sg.tilt * 0.25);
+    if (sg.hurt > 0 && Math.floor(sg.t * 12) % 2 === 0) ctx.globalAlpha = 0.45;
+    const k = u / 50;
+    ctx.scale(k, k);
+    const bob = Math.sin(sg.t * 10) * (Math.abs(sg.tilt) > 0.02 ? 2 : 0.5);
+    ctx.translate(0, bob);
+    // 靴子
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath(); ctx.roundRect(-30, -12, 24, 12, 5); ctx.roundRect(6, -12, 24, 12, 5); ctx.fill();
+    // 身體
+    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, -48, 38, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(-4, -86, 8, 76);
+    ctx.fillStyle = '#1f2937'; ctx.fillRect(-38, -40, 76, 10);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-9, -42, 18, 14); ctx.fillStyle = '#1f2937'; ctx.fillRect(-4, -38, 8, 6);
+    // 頭
+    ctx.fillStyle = '#fcd9b6'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -104, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // 鬍子
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(-24, -104); ctx.quadraticCurveTo(-28, -70, 0, -66); ctx.quadraticCurveTo(28, -70, 24, -104);
+    ctx.quadraticCurveTo(12, -92, 0, -94); ctx.quadraticCurveTo(-12, -92, -24, -104); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-8, -92, 10, 5, 0.3, 0, Math.PI * 2); ctx.ellipse(8, -92, 10, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f87171'; ctx.beginPath(); ctx.arc(0, -98, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.arc(-8, -108, 2.8, 0, Math.PI * 2); ctx.arc(8, -108, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fb7185'; ctx.globalAlpha *= 0.6; ctx.beginPath(); ctx.arc(-15, -100, 4, 0, Math.PI * 2); ctx.arc(15, -100, 4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = sg.hurt > 0 && Math.floor(sg.t * 12) % 2 === 0 ? 0.45 : 1;
+    // 帽子
+    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d';
+    ctx.beginPath(); ctx.moveTo(-20, -120); ctx.quadraticCurveTo(0, -158, 30, -140); ctx.lineTo(18, -118); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-24, -124, 48, 10, 5); ctx.fill();
+    ctx.beginPath(); ctx.arc(32, -140, 7, 0, Math.PI * 2); ctx.fill();
+    // 舉起來的袋子（接禮物用）
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-30, -70); ctx.quadraticCurveTo(-52, -120, -44, -178); ctx.moveTo(30, -70); ctx.quadraticCurveTo(52, -120, 44, -178); ctx.stroke();
+    ctx.fillStyle = '#fcd9b6'; ctx.beginPath(); ctx.arc(-44, -182, 7, 0, Math.PI * 2); ctx.arc(44, -182, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // 袋子畫在最前面
+    const sackY = sgSackY(u), sw = u * 1.9;
+    ctx.save();
+    ctx.translate(x, 0);
+    ctx.rotate(sg.tilt * 0.04);
+    ctx.fillStyle = '#a16207'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-sw / 2, sackY); ctx.quadraticCurveTo(-sw * 0.58, sackY + u * 0.65, -sw * 0.3, sackY + u * 0.78);
+    ctx.lineTo(sw * 0.3, sackY + u * 0.78); ctx.quadraticCurveTo(sw * 0.58, sackY + u * 0.65, sw / 2, sackY); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#713f12';
+    ctx.beginPath(); ctx.ellipse(0, sackY, sw / 2, u * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a'; ctx.font = `bold ${u * 0.36}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🎁', 0, sackY + u * 0.42);
+    ctx.restore();
   }
 
-  function whEnd() {
-    wh.active = false;
-    clearInterval(wh.timer); clearTimeout(wh.spawn);
-    if (wh.score > whackBest) { whackBest = wh.score; try { localStorage.setItem('whackBest', String(whackBest)); } catch (e) {} }
-    document.getElementById('whackFinal').textContent = wh.score;
+  function sgDraw() {
+    const ctx = santaCanvas.getContext('2d');
+    const u = sgU();
+    ctx.setTransform(sg.dpr, 0, 0, sg.dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, sg.h);
+    g.addColorStop(0, '#0c1445'); g.addColorStop(1, '#3730a3');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, sg.w, sg.h);
+    // 月亮
+    ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(sg.w * 0.86, sg.h * 0.14, u * 0.9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0c1445'; ctx.beginPath(); ctx.arc(sg.w * 0.86 + u * 0.35, sg.h * 0.14 - u * 0.15, u * 0.8, 0, Math.PI * 2); ctx.fill();
+    // 雪地與聖誕樹
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.moveTo(0, sg.h - u * 0.9);
+    ctx.quadraticCurveTo(sg.w * 0.25, sg.h - u * 1.3, sg.w * 0.5, sg.h - u * 0.9);
+    ctx.quadraticCurveTo(sg.w * 0.75, sg.h - u * 0.5, sg.w, sg.h - u * 1.0);
+    ctx.lineTo(sg.w, sg.h); ctx.lineTo(0, sg.h); ctx.fill();
+    for (const [tx, ts] of [[0.06, 1.6], [0.14, 1.1], [0.92, 1.4]]) {
+      const bx = sg.w * tx, by = sg.h - u * 0.8, s = u * ts;
+      ctx.fillStyle = '#166534';
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(bx, by - s * (1.6 - i * 0.45) - s * 0.5);
+        ctx.lineTo(bx - s * (0.45 + i * 0.18), by - s * (0.9 - i * 0.45)); ctx.lineTo(bx + s * (0.45 + i * 0.18), by - s * (0.9 - i * 0.45)); ctx.fill();
+      }
+      ctx.fillStyle = '#fde047'; ctx.font = `${s * 0.5}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('★', bx, by - s * 2.05);
+    }
+    // 飄雪
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const s of sg.snow) { ctx.beginPath(); ctx.arc(s.x * sg.w, s.y * sg.h, s.r, 0, Math.PI * 2); ctx.fill(); }
+    for (const it of sg.items) sgDrawGift(ctx, it);
+    sgDrawSanta(ctx, sg.x, u);
+    for (const p of sg.parts) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    for (const p of sg.pops) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
+      ctx.fillStyle = p.color; ctx.font = `900 ${u * 0.6}px sans-serif`; ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 4; ctx.strokeText(p.text, p.x, p.y); ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function sgLoop(now) {
+    if (!sg.active) return;
+    const dt = Math.min(0.05, (now - (sg.last || now)) / 1000);
+    sg.last = now;
+    sgUpdate(dt);
+    sgDraw();
+    sg.animId = requestAnimationFrame(sgLoop);
+  }
+
+  function sgEnd(timeUp) {
+    if (sg.over) return;
+    sg.over = true;
+    awardPart();
+    gamePlayed('santa');
+    if (sg.score > whackBest) { whackBest = sg.score; try { localStorage.setItem('santaBest', String(whackBest)); } catch (e) {} }
+    document.getElementById('santaOverTitle').textContent = timeUp ? '⏰ 時間到！' : '❄️ 被雪球打到 3 次了！';
+    document.getElementById('whackFinal').textContent = sg.score;
     document.getElementById('whackBest').textContent = `🏆 最高分：${whackBest}`;
     document.getElementById('whackOver').classList.add('show');
     playWinSound();
     let sec = 4;
     const cd = document.getElementById('whackCountdown');
     cd.textContent = `${sec} 秒後回到英文…`;
-    wh.back = setInterval(() => {
+    clearInterval(sg.back);
+    sg.back = setInterval(() => {
       sec--;
       if (sec <= 0) { closeWhackGame(); return; }
       cd.textContent = `${sec} 秒後回到英文…`;
@@ -4943,31 +5393,56 @@
   }
 
   function openWhackGame(onDone) {
-    wh.onDone = onDone;
-    wh.score = 0; wh.time = 40; wh.active = true;
-    whBuild();
-    document.getElementById('whackScore').textContent = 0;
-    document.getElementById('whackTime').textContent = wh.time;
-    document.getElementById('whackOver').classList.remove('show');
+    sg.onDone = onDone;
+    sg.active = true;
     document.getElementById('whackScreen').classList.add('show');
-    wh.timer = setInterval(() => {
-      wh.time--;
-      document.getElementById('whackTime').textContent = wh.time;
-      if (wh.time <= 0) whEnd();
-    }, 1000);
-    setTimeout(whSpawn, 600);
+    requestAnimationFrame(() => {
+      sgReset();
+      sg.last = 0;
+      cancelAnimationFrame(sg.animId);
+      sg.animId = requestAnimationFrame(sgLoop);
+    });
   }
 
   function closeWhackGame() {
-    wh.active = false;
-    clearInterval(wh.timer); clearTimeout(wh.spawn); clearInterval(wh.back);
+    sg.active = false;
+    clearInterval(sg.back);
+    cancelAnimationFrame(sg.animId);
     document.getElementById('whackOver').classList.remove('show');
     document.getElementById('whackScreen').classList.remove('show');
-    const cb = wh.onDone; wh.onDone = null;
+    const cb = sg.onDone; sg.onDone = null;
     if (cb) cb();
   }
-  document.getElementById('whackExit').addEventListener('click', closeWhackGame);
-  document.getElementById('whackBack').addEventListener('click', closeWhackGame);
+
+  (function sgControls() {
+    let drag = false;
+    const setX = (e) => { const r = santaCanvas.getBoundingClientRect(); sg.tx = e.clientX - r.left; };
+    santaCanvas.addEventListener('pointerdown', (e) => { if (!sg.active || sg.over) return; e.preventDefault(); santaCanvas.setPointerCapture(e.pointerId); drag = true; setX(e); });
+    santaCanvas.addEventListener('pointermove', (e) => { if (drag) { e.preventDefault(); setX(e); } });
+    const stop = () => { drag = false; };
+    santaCanvas.addEventListener('pointerup', stop);
+    santaCanvas.addEventListener('pointercancel', stop);
+    const hold = (id, key) => {
+      const b = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); sg[key] = true; b.classList.add('pressed'); };
+      const off = (e) => { e.preventDefault(); sg[key] = false; b.classList.remove('pressed'); };
+      b.addEventListener('pointerdown', on);
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, off));
+    };
+    hold('santaLeft', 'left'); hold('santaRight', 'right');
+    window.addEventListener('keydown', (e) => {
+      if (!sg.active) return;
+      if (e.key === 'ArrowLeft') sg.left = true;
+      if (e.key === 'ArrowRight') sg.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') sg.left = false;
+      if (e.key === 'ArrowRight') sg.right = false;
+    });
+    window.addEventListener('resize', () => { if (sg.active) { const ow = sg.w; sgResize(); if (ow) { sg.x *= sg.w / ow; sg.tx = sg.x; } } });
+    document.getElementById('whackExit').addEventListener('click', closeWhackGame);
+    document.getElementById('whackBack').addEventListener('click', closeWhackGame);
+  })();
 
   // 分頁切換
   function switchTab(tab) {
