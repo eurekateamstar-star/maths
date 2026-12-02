@@ -982,6 +982,9 @@
     /* iPad：避免長按選字、雙點放大 */
     body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     button, .zy-chip, .car-slot, .vehicle-mover { touch-action: manipulation; }
+    input { -webkit-user-select: text; user-select: text; }
+    #carUnlockCard.nope { animation: nopeShake 0.4s; }
+    .car-slot.locked { cursor: pointer; }
     .zy-chip .n { position: absolute; top: 1px; left: 4px; font-size: 9px; font-weight: 900; color: #94a3b8; }
     .zy-chip.done { background: #dcfce7; border-color: #86efac; }
     .zy-chip.done::after { content: '✓'; position: absolute; top: 0; right: 4px; font-size: 12px; font-weight: 900; color: #16a34a; }
@@ -1031,6 +1034,34 @@
       background: var(--bg-paper); border: 2px solid #e6d5ac; border-radius: 16px; padding: 10px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
+    .en-page { flex-direction: row !important; }
+    .en-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .en-types { width: 168px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+    .en-types-title { font-size: 13px; font-weight: 900; color: #64748b; margin-top: 2px; }
+    .en-type-btns { display: flex; flex-direction: column; gap: 6px; }
+    .en-type {
+      border: 2px solid #cbd5e1; background: #fff; border-radius: 12px; padding: 10px 8px; text-align: left;
+      font-size: 16px; font-weight: 900; color: var(--dark); cursor: pointer; box-shadow: 0 2px 0 #cbd5e1;
+    }
+    .en-type small { display: block; font-size: 11px; color: #94a3b8; font-weight: 800; margin-top: 2px; }
+    .en-type.active { border-color: #3b82f6; background: #dbeafe; color: #1d4ed8; box-shadow: 0 2px 0 #93c5fd; }
+    .en-round { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .en-dot {
+      aspect-ratio: 1; border-radius: 8px; border: 2px solid #e2e8f0; background: #f8fafc; display: flex;
+      align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #64748b; cursor: pointer;
+    }
+    .en-dot.cur { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+    .en-dot.done { background: #dcfce7; border-color: #86efac; color: #16a34a; }
+    @media (orientation: portrait) {
+      .en-page { flex-direction: column !important; }
+      .en-types { width: auto; flex-direction: row; align-items: center; flex-wrap: wrap; }
+      .en-type-btns { flex-direction: row; flex: 1; }
+      .en-type { flex: 1; text-align: center; padding: 8px 4px; font-size: 15px; }
+      .en-type small { display: none; }
+      .en-types-title { display: none; }
+      .en-round { grid-template-columns: repeat(13, 1fr); width: 100%; }
+      .en-dot { aspect-ratio: auto; height: 28px; font-size: 12px; }
+    }
     .en-top { display: flex; align-items: center; gap: 10px; }
     .en-progress { flex: 1; height: 14px; background: #e2e8f0; border-radius: 50px; overflow: hidden; }
     .en-bar { height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #84cc16); border-radius: 50px; transition: width .5s; }
@@ -1072,6 +1103,8 @@
       background: #ef4444; box-shadow: 0 4px 0 #b91c1c; cursor: pointer;
     }
     .en-mic:active { transform: translateY(2px); box-shadow: none; }
+    .en-mic.en-ok { background: #16a34a; box-shadow: 0 4px 0 #15803d; }
+    .en-mic.en-ok.wait { background: #86efac; box-shadow: 0 4px 0 #4ade80; color: #166534; }
     .en-mic.listening { background: #16a34a; box-shadow: 0 4px 0 #15803d; animation: micPulse 1s infinite; }
     .en-mic.wait { background: #94a3b8; box-shadow: 0 4px 0 #64748b; }
     @keyframes micPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
@@ -1142,7 +1175,7 @@
       <div class="progress-pill zhuyin-only"><span id="zyProgress">0</span>/10 個</div>
       <div class="progress-pill zhuyin-only">⭐ <span id="zyTotal">0</span></div>
       <button class="btn-pill zhuyin-only bee-lock-btn locked" id="zyBeeBtn">🐝 小蜜蜂 🔒</button>
-      <div class="status-msg english-only">🔊 聽 → 🎤 念 → 對了自動下一題！</div>
+      <div class="status-msg english-only">🔊 聽 → 🗣️ 念 → 大人按 ✅ 或 Enter</div>
       <div class="progress-pill english-only"><span id="enTopProgress">0/25</span> 題</div>
       <div class="progress-pill english-only">⭐ <span id="enTotal">0</span></div>
       <button class="btn-pill english-only bee-lock-btn locked" id="enGameBtn">🔨 打地鼠 🔒</button>
@@ -1172,6 +1205,13 @@
 
   <!-- 英文跟讀（一頁一題） -->
   <div class="en-page english-only" id="enPage">
+    <div class="en-types">
+      <div class="en-types-title">選題型</div>
+      <div class="en-type-btns" id="enTypeBtns"></div>
+      <div class="en-types-title" id="enRoundTitle">這一回</div>
+      <div class="en-round" id="enRound"></div>
+    </div>
+    <div class="en-col">
     <div class="en-top">
       <div class="en-progress"><div class="en-bar" id="enBar"></div></div>
       <span class="en-num" id="enNum">1 / 25</span>
@@ -1194,17 +1234,18 @@
       <button class="zy-btn teal" id="enSlow">🐢 一個字一個字</button>
       <button class="zy-btn gray" id="enSkip" style="display:none;">先跳過 ▶</button>
     </div>
-    <button class="en-mic" id="enMic">🎤 換我念</button>
-    <div class="en-row" id="enParentRow" style="display:none;">
+    <button class="en-mic en-ok" id="enMic">✅ 念對了（Enter）</button>
+    <div class="en-row" id="enParentRow" style="display:none !important;">
       <button class="zy-btn teal" id="enParentOk">✅ 大人聽過：念對了</button>
       <button class="zy-btn gray" id="enParentAgain">🔁 再聽一次</button>
+    </div>
     </div>
 
     <div class="en-start" id="enStart">
       <div class="en-start-card">
         <div style="font-size:64px;">🦁🐼🐨</div>
         <h2 style="margin:6px 0;">English 跟我念</h2>
-        <p style="margin:0 0 12px; color:#475569; font-weight:700;">先聽老師念 → 換你念 → 念對了自動下一題<br>全部念完就能玩打地鼠！</p>
+        <p style="margin:0 0 12px; color:#475569; font-weight:700;">先聽老師念 → 換你大聲念 → 大人按 ✅（或 Enter）下一題<br>整課 25 題念完就能玩打地鼠！左邊可以選題型。</p>
         <button class="btn-big" id="enStartBtn">▶ 開始</button>
       </div>
     </div>
@@ -1219,7 +1260,7 @@
           <button class="zy-btn gray" data-rate="0.5">很慢</button>
         </div>
         <button class="zy-btn blue" id="enVoiceTest" style="width:100%;">🔊 試聽：Are these horses?</button>
-        <p class="en-voice-tip">想要更像真人的聲音：iPad 到「設定 › 輔助使用 › 朗讀內容 › 聲音 › 英文」，下載有「進階」或「加強版」字樣的美國聲音（例如 Ava、Zoe、Evan），回來這裡選它。</p>
+        <p class="en-voice-tip">建議用「🎙️ 老師錄音」：每一句都事先錄好，聲音最自然，對話裡 A 是女生、B 是男生。也可以改用 iPad 內建聲音（Safari 只能用內建的 Samantha 等，另外下載的聲音用不到）。</p>
         <button class="btn-big" id="enVoiceClose">好了</button>
       </div>
     </div>
@@ -1274,6 +1315,20 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="carUnlockModal">
+  <div class="modal-card" id="carUnlockCard">
+    <h2 style="margin:0 0 6px; font-size:24px;">🔒 大人手動解鎖</h2>
+    <div class="big-car"><img id="carUnlockImg" alt=""></div>
+    <div style="font-size:20px; font-weight:900; color:var(--primary); margin-bottom:8px;" id="carUnlockName"></div>
+    <input id="carUnlockPw" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="請輸入密碼"
+      style="width:100%; box-sizing:border-box; font-size:24px; text-align:center; letter-spacing:8px; padding:10px; border:3px solid #cbd5e1; border-radius:14px; margin-bottom:6px;">
+    <div id="carUnlockMsg" style="min-height:22px; font-weight:800; color:#dc2626; margin-bottom:6px;"></div>
+    <button class="btn-big" id="carUnlockOne" style="margin-bottom:8px;">🔓 解鎖到這台</button>
+    <button class="btn-big" id="carUnlockAll" style="margin-bottom:8px; background:var(--secondary); box-shadow:0 4px 0 #1f7a6f;">🔓 20 台全部解鎖</button>
+    <button class="btn-big" id="carUnlockCancel" style="background:#94a3b8; box-shadow:0 4px 0 #64748b;">取消</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="zyWinModal">
   <div class="modal-card">
     <h2 style="margin:0 0 8px; font-size:26px;">🎉 10 個注音都寫完了！</h2>
@@ -1319,7 +1374,7 @@
 
 <div class="modal-overlay" id="enWinModal">
   <div class="modal-card">
-    <h2 style="margin:0 0 8px; font-size:26px;">🎉 Unit 全部念完了！</h2>
+    <h2 style="margin:0 0 8px; font-size:26px;">🎉 全部念完了！</h2>
     <p style="margin:0; color:#475569; font-size:16px;">Great job! 你的英文好棒，去玩打地鼠吧！</p>
     <div style="font-size:72px; margin:8px 0;">🔨🦁</div>
     <button class="btn-big" id="enPlayBtn">🔨 去玩打地鼠！</button>
@@ -1994,6 +2049,9 @@
         <img class="car-slot-icon" src="${carImgSrc(v)}" alt="">
         <span class="car-slot-name">${v.name}</span>
       `;
+      if (!unlocked) {
+        slot.addEventListener('click', () => openCarUnlock(idx));
+      }
       if (unlocked) {
         slot.addEventListener('click', () => {
           state.activeVehicle = idx;
@@ -2008,6 +2066,51 @@
       if (selected) requestAnimationFrame(() => slot.scrollIntoView({ block: 'nearest', inline: 'center' }));
     });
   }
+
+  // ---------- 大人手動解鎖車子（密碼 000） ----------
+  const CAR_UNLOCK_PW = '000';
+  let carUnlockIdx = 0;
+  function openCarUnlock(idx) {
+    carUnlockIdx = idx;
+    const v = VEHICLES[idx];
+    document.getElementById('carUnlockImg').src = carImgSrc(v);
+    document.getElementById('carUnlockImg').style.filter = 'grayscale(1)';
+    document.getElementById('carUnlockName').textContent = `${v.name}（第 ${idx + 1} 台）`;
+    document.getElementById('carUnlockPw').value = '';
+    document.getElementById('carUnlockMsg').textContent = '';
+    document.getElementById('carUnlockModal').classList.add('show');
+    setTimeout(() => document.getElementById('carUnlockPw').focus(), 100);
+  }
+  function closeCarUnlock() {
+    document.getElementById('carUnlockPw').blur();
+    document.getElementById('carUnlockModal').classList.remove('show');
+  }
+  function tryCarUnlock(all) {
+    const pw = document.getElementById('carUnlockPw').value.trim();
+    if (pw !== CAR_UNLOCK_PW) {
+      playWrongSound();
+      document.getElementById('carUnlockMsg').textContent = '密碼不對喔，請大人再輸入一次';
+      const card = document.getElementById('carUnlockCard');
+      card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope');
+      document.getElementById('carUnlockPw').value = '';
+      return;
+    }
+    const target = all ? VEHICLES.length : carUnlockIdx + 1;
+    state.unlockedCount = Math.max(state.unlockedCount, target);
+    state.activeVehicle = all ? state.activeVehicle : carUnlockIdx;
+    saveGarage();
+    document.getElementById('carUnlockImg').style.filter = 'none';
+    playWinSound();
+    renderTopGarage();
+    updateTrackUI();
+    document.getElementById('carUnlockMsg').style.color = '#16a34a';
+    document.getElementById('carUnlockMsg').textContent = all ? '🎉 20 台全部解鎖了！' : '🎉 解鎖成功！';
+    setTimeout(() => { document.getElementById('carUnlockMsg').style.color = '#dc2626'; closeCarUnlock(); }, 1100);
+  }
+  document.getElementById('carUnlockOne').addEventListener('click', () => tryCarUnlock(false));
+  document.getElementById('carUnlockAll').addEventListener('click', () => tryCarUnlock(true));
+  document.getElementById('carUnlockCancel').addEventListener('click', closeCarUnlock);
+  document.getElementById('carUnlockPw').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryCarUnlock(false); });
 
   function updateTrackUI() {
     const doneCount = state.questions.filter(q => q.status === 'correct').length;
@@ -4184,7 +4287,10 @@
   // 從 iPad 主畫面的「網頁 App」打開時，Apple 不允許語音辨識
   const EN_STANDALONE = !!(window.navigator.standalone ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
-  const EN_SR = EN_STANDALONE ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+  // 新版預設改用老師錄音（舊版存的內建聲音設定換回錄音）
+  try { if (!localStorage.getItem('enVoiceV3')) { en.voiceName = '__human__'; localStorage.setItem('enVoiceV3', '1'); } } catch (e) {}
+  // 不用語音辨識：大人聽小朋友念對了，按綠色按鈕或鍵盤 Enter
+  const EN_SR = null;
   const EN_NO_MIC_MSG = EN_STANDALONE
     ? '📱 主畫面圖示打開時 iPad 不能聽你念：大人聽完按 ✅（改用 Safari 開就能自動判斷）'
     : '這個瀏覽器不能聽你念，請大人聽完按 ✅';
@@ -4236,12 +4342,13 @@
   function enFillVoiceList() {
     const sel = document.getElementById('enVoiceSel');
     const vs = enUSVoices().sort((a, b) => enVoiceScore(b) - enVoiceScore(a)).filter(v => enVoiceScore(v) > -100);
-    sel.innerHTML = vs.length ? '' : '<option>（這台裝置沒有美式英文聲音）</option>';
+    sel.innerHTML = '<option value="__human__">🎙️ 老師錄音（最自然，推薦）</option>';
+    if (enHumanOn()) sel.options[0].selected = true;
     vs.forEach(v => {
       const o = document.createElement('option');
       o.value = v.name;
       o.textContent = v.name + (enVoiceScore(v) >= 80 ? ' ⭐ 推薦' : '');
-      if (enVoice && v.name === enVoice.name) o.selected = true;
+      if (!enHumanOn() && enVoice && v.name === enVoice.name) o.selected = true;
       sel.appendChild(o);
     });
   }
@@ -4249,6 +4356,37 @@
     enVoice = enPickVoice();
     speechSynthesis.onvoiceschanged = () => { enVoice = enPickVoice(); enFillVoiceList(); };
   }
+
+  // ---------- 真人般的錄音檔（audio 資料夾）；載入失敗才用 iPad 內建聲音 ----------
+  const enAudio = new Audio();
+  enAudio.preload = 'auto';
+  let enAudioToken = 0;
+  // 預設用老師錄音（audio 資料夾）；選了 iPad 內建聲音才改用內建；沒有錄音檔的課會自動用內建聲音
+  function enHumanOn() { return !en.voiceName || en.voiceName === '__human__'; }
+  function enPlayRate() { return en.rate >= 0.74 ? 1.1 : en.rate >= 0.6 ? 1.0 : 0.85; }
+  function enStopAudio() { enAudioToken++; try { enAudio.pause(); } catch (e) {} }
+  // 播一個錄音檔；失敗就用 fallbackText 交給內建聲音念
+  function enPlayClip(name, fallbackText, onEnd, rateOverride) {
+    const token = ++enAudioToken;
+    let done = false;
+    const fin = () => { if (done || token !== enAudioToken) return; done = true; if (onEnd) onEnd(); };
+    const fallback = () => {
+      if (done || token !== enAudioToken) return;
+      done = true;
+      enSpeakText(fallbackText, rateOverride || en.rate, onEnd);
+    };
+    if (!enHumanOn()) { done = true; enSpeakText(fallbackText, rateOverride || en.rate, onEnd); return; }
+    enAudio.onended = fin;
+    enAudio.onerror = fallback;
+    enAudio.src = `audio/${name}.mp3`;
+    enAudio.playbackRate = enPlayRate();
+    try { enAudio.preservesPitch = true; enAudio.webkitPreservesPitch = true; } catch (e) {}
+    const p = enAudio.play();
+    if (p && p.catch) p.catch(fallback);
+    setTimeout(() => { if (!done && token === enAudioToken && (enAudio.paused || enAudio.readyState < 2)) fallback(); }, 4000);
+  }
+  function enClipName(k) { const o = en.order[k]; return `${enUnit().id}-${enUnit().sections[o.s].id}-${o.i}`; }
+  function enWordClip(w) { return 'w-' + w.toLowerCase().replace(/[^a-z]/g, ''); }
 
   function enSpeakText(text, rate, onEnd) {
     if (!('speechSynthesis' in window)) { if (onEnd) setTimeout(onEnd, 300); return; }
@@ -4270,6 +4408,7 @@
   // 念整句；念完自動開麥克風讓小朋友跟著念
   function enSpeak(thenListen) {
     enStopMic();
+    enStopAudio();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     const it = enItem();
     const spans = enWordSpans();
@@ -4277,19 +4416,20 @@
     spans.forEach(s => s.classList.add('speak'));
     const mic = document.getElementById('enMic');
     mic.classList.add('wait');
-    mic.textContent = '👂 先聽老師念…';
-    enSpeakText(it.say || it.show, en.rate, () => {
+    mic.textContent = '👂 先聽老師念…（念對了也可以直接按）';
+    enPlayClip(enClipName(en.k), it.say || it.show, () => {
       spans.forEach(s => s.classList.remove('speak'));
       mic.classList.remove('wait');
-      mic.textContent = EN_SR ? '🎤 換我念' : '🗣️ 換我念（大人聽）';
+      mic.textContent = '✅ 念對了（Enter）';
       if (thenListen && EN_SR) setTimeout(() => enStartMic(true), 350);
       else if (EN_SR) document.getElementById('enResult').textContent = '換你念！按 🎤';
-      else { enShowParentCheck(true); document.getElementById('enResult').textContent = '🗣️ 換你大聲念！' + (EN_STANDALONE ? '（大人聽完按 ✅）' : ''); }
+      else document.getElementById('enResult').textContent = '🗣️ 換你大聲念！大人聽到念對了，按 ✅ 或 Enter';
     });
   }
 
   function enSpeakSlow() {
     enStopMic();
+    enStopAudio();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     const spans = enWordSpans();
     let i = 0;
@@ -4299,7 +4439,7 @@
       spans[i].classList.add('speak');
       const w = spans[i].textContent.replace(/\(s\)/, '').replace(/[^A-Za-z']/g, '');
       i++;
-      enSpeakText(w, Math.max(0.45, en.rate - 0.1), () => setTimeout(next, 450));
+      enPlayClip(enWordClip(w), w, () => setTimeout(next, 450), Math.max(0.45, en.rate - 0.1));
     };
     next();
   }
@@ -4330,11 +4470,87 @@
     if (autoplay && en.activated) setTimeout(() => enSpeak(true), 300);
   }
 
+  // ---------- 題型與「一回 10 題」 ----------
+  const EN_TYPES = [
+    { id: 'all', name: '📚 整課 25 題', note: '單字＋課文＋對話', secs: null },
+    { id: 'vocab', name: '📖 單字', note: '7 個動物單字', secs: ['vocab'] },
+    { id: 'learn', name: '💬 課文', note: 'Let\'s Learn 4 句', secs: ['learn'] },
+    { id: 'talk', name: '🗣️ 對話', note: 'Listen & Talk A–D', secs: ['A', 'B', 'C', 'D'] },
+  ];
+  const EN_ROUND_N = 10;
+  en.type = 'all'; en.round = []; en.rdone = []; en.rpos = 0; en.offsets = {};
+
+  function enPool(typeId) {
+    const t = EN_TYPES.find(x => x.id === typeId) || EN_TYPES[0];
+    return en.order.map((o, k) => ({ o, k }))
+      .filter(({ o }) => !t.secs || t.secs.includes(enUnit().sections[o.s].id))
+      .map(({ k }) => k);
+  }
+
+  function enShuffle(a) {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b;
+  }
+
+  function enSaveRound() {
+    try { localStorage.setItem('enRound2', JSON.stringify({ type: en.type, round: en.round, rdone: en.rdone, offsets: en.offsets })); } catch (e) {}
+  }
+
+  function enNewRound(typeId) {
+    en.type = typeId;
+    // 照課本順序把這個題型的題目全部念一次（整課＝25 題）
+    const round = enPool(typeId);
+    en.round = round;
+    en.rdone = new Array(round.length).fill(false);
+    enSaveRound();
+    enRenderTypes();
+    enShowPos(0, en.activated);
+  }
+
+  function enShowPos(pos, autoplay) {
+    en.rpos = Math.max(0, Math.min(en.round.length - 1, pos));
+    enShow(en.round[en.rpos], autoplay);
+  }
+
+  function enRenderTypes() {
+    const wrap = document.getElementById('enTypeBtns');
+    wrap.innerHTML = '';
+    EN_TYPES.forEach(t => {
+      const b = document.createElement('button');
+      b.className = `en-type ${t.id === en.type ? 'active' : ''}`;
+      b.innerHTML = `${t.name}<small>${t.note}</small>`;
+      b.addEventListener('click', () => {
+        if (t.id === en.type) return;
+        enStopMic(); enStopAudio();
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        enNewRound(t.id);
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function enRenderRound() {
+    document.getElementById('enRoundTitle').textContent = `這一回 ${en.round.length} 題`;
+    const wrap = document.getElementById('enRound');
+    wrap.innerHTML = '';
+    en.round.forEach((k, i) => {
+      const d = document.createElement('div');
+      d.className = `en-dot ${i === en.rpos ? 'cur' : ''} ${en.rdone[i] ? 'done' : ''}`;
+      d.textContent = en.rdone[i] ? '✓' : i + 1;
+      d.addEventListener('click', () => { enStopMic(); enStopAudio(); enShowPos(i, en.activated); });
+      wrap.appendChild(d);
+    });
+  }
+
+  function enRoundDoneCount() { return en.rdone.filter(Boolean).length; }
+
   function enUpdateProgress() {
-    const n = en.order.length, d = enDoneCount();
+    const n = en.round.length || 1, d = enRoundDoneCount();
     document.getElementById('enBar').style.width = `${(d / n) * 100}%`;
-    document.getElementById('enNum').textContent = `第 ${en.k + 1} 題／共 ${n} 題　✅ ${d}`;
+    document.getElementById('enNum').textContent = `第 ${en.rpos + 1} 題／共 ${n} 題　✅ ${d}`;
     document.getElementById('enTopProgress').textContent = `${d}/${n}`;
+    enRenderRound();
     const total = Object.values(en.stars).reduce((a, b) => a + b, 0);
     document.getElementById('enTotal').textContent = total;
     const btn = document.getElementById('enGameBtn');
@@ -4344,27 +4560,29 @@
   }
 
   function enNextUndone() {
-    const n = en.order.length;
+    const n = en.round.length;
     for (let j = 1; j <= n; j++) {
-      const k = (en.k + j) % n;
-      if (!en.done[enKeyAt(k)]) return k;
+      const pos = (en.rpos + j) % n;
+      if (!en.rdone[pos]) return pos;
     }
     return -1;
   }
 
   function enMarkDone(stars) {
     const key = enKeyAt(en.k);
-    en.done[key] = true;
     if (stars > (en.stars[key] || 0)) en.stars[key] = stars;
+    const posNow = en.rpos;
+    en.rdone[posNow] = true;
     enSave();
+    enSaveRound();
     enUpdateProgress();
     setTimeout(() => {
-      if (en.listening) return;
+      if (en.listening || en.rpos !== posNow) return;
       const next = enNextUndone();
       if (next === -1) {
         playWinSound();
         document.getElementById('enWinModal').classList.add('show');
-      } else enShow(next, true);
+      } else enShowPos(next, true);
     }, 1600);
   }
 
@@ -4376,7 +4594,7 @@
     document.getElementById('enCard').classList.remove('listen');
     const mic = document.getElementById('enMic');
     mic.classList.remove('listening');
-    if (!mic.classList.contains('wait')) mic.textContent = EN_SR ? '🎤 換我念' : '🗣️ 換我念（大人聽）';
+    if (!mic.classList.contains('wait')) mic.textContent = '✅ 念對了（Enter）';
   }
 
   function enJudge(candidates) {
@@ -4433,6 +4651,7 @@
     en.activated = true;
     if (!EN_SR) { enShowParentCheck(true); document.getElementById('enResult').textContent = EN_NO_MIC_MSG; return; }
     if (en.listening) { try { en.rec.stop(); } catch (e) { enStopMic(); } return; }
+    enStopAudio();
     if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
     let rec;
     try { rec = new EN_SR(); } catch (e) { enShowParentCheck(true); return; }
@@ -4508,9 +4727,36 @@
   });
   document.getElementById('enListen').addEventListener('click', () => { en.activated = true; enSpeak(true); });
   document.getElementById('enSlow').addEventListener('click', () => { en.activated = true; enSpeakSlow(); });
-  document.getElementById('enMic').addEventListener('click', () => {
-    if (document.getElementById('enMic').classList.contains('wait')) return;
-    enStartMic(false);
+  function enAdultOk() {
+    if (document.getElementById('enCard').classList.contains('good')) return; // 已經算過了
+    en.activated = true;
+    enStopAudio();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const mic = document.getElementById('enMic');
+    mic.classList.remove('wait');
+    enWordSpans().forEach(s => { s.classList.remove('miss', 'speak'); s.classList.add('ok'); });
+    playCorrectSound();
+    document.getElementById('enCard').classList.add('good');
+    const stamp = document.getElementById('enStamp');
+    stamp.textContent = '💮'; stamp.classList.add('show');
+    document.getElementById('enResult').textContent = '⭐⭐⭐ Great job! 念得很棒！';
+    enMarkDone(3);
+  }
+  document.getElementById('enMic').addEventListener('click', enAdultOk);
+  // 鍵盤 Enter＝念對了；空白鍵＝再聽一次
+  window.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('tab-english')) return;
+    if (document.querySelector('.modal-overlay.show, .whack-screen.show, .en-voice-panel.show')) return;
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const start = document.getElementById('enStart');
+      if (!start.classList.contains('hide')) { start.classList.add('hide'); en.activated = true; enSpeak(true); return; }
+      enAdultOk();
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      en.activated = true; enSpeak(true);
+    }
   });
   document.getElementById('enParentOk').addEventListener('click', () => {
     enStopMic();
@@ -4547,35 +4793,38 @@
   });
   document.getElementById('enVoiceSel').addEventListener('change', (e) => {
     en.voiceName = e.target.value;
-    enVoice = enPickVoice();
+    if (en.voiceName !== '__human__') enVoice = enPickVoice();
     enSave();
-    enSpeakText('Are these horses?', en.rate);
+    enStopAudio();
+    enPlayClip('u6-learn-2', 'Are these horses?');
   });
   document.querySelectorAll('#enVoicePanel [data-rate]').forEach(b => b.addEventListener('click', () => {
     en.rate = Number(b.dataset.rate); enSave(); enMarkRate();
-    enSpeakText('Are these horses?', en.rate);
+    enStopAudio();
+    enPlayClip('u6-learn-2', 'Are these horses?');
   }));
   document.getElementById('enVoiceTest').addEventListener('click', () => {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
-    enSpeakText('Are these horses? No, they aren\'t. They\'re donkeys.', en.rate);
+    enStopAudio();
+    enPlayClip('u6-learn-2', 'Are these horses?', () => enPlayClip('u6-learn-3', "No, they aren't. They're donkeys."));
   });
   document.getElementById('enVoiceClose').addEventListener('click', () => document.getElementById('enVoicePanel').classList.remove('show'));
 
   // ---------- 全部念完 → 打地鼠 ----------
   function enStartGame() {
-    if (enDoneCount() < en.order.length) {
+    if (enRoundDoneCount() < en.round.length) {
       playWrongSound();
-      const left = en.order.length - enDoneCount();
-      document.getElementById('enResult').textContent = `🔒 還有 ${left} 題沒念完，全部念完才能玩打地鼠喔！`;
+      const left = en.round.length - enRoundDoneCount();
+      document.getElementById('enResult').textContent = `🔒 還有 ${left} 題沒念完，全部念完就能玩打地鼠喔！`;
+      const k = en.rdone.findIndex(d => !d);
+      if (k !== -1 && k !== en.rpos) enShowPos(k, false);
       return;
     }
     document.getElementById('enWinModal').classList.remove('show');
     enStopMic();
     openWhackGame(() => {
-      // 玩完回來，從第一題重新開始新一輪
-      en.done = {};
-      enSave();
-      enShow(0, false);
+      // 玩完回來，同一個題型從頭再念一回
+      enNewRound(en.type);
       document.getElementById('enStart').classList.remove('hide');
     });
   }
@@ -4584,9 +4833,22 @@
 
   enBuildOrder();
   (function () {
-    let first = en.order.findIndex((_, k) => !en.done[enKeyAt(k)]);
-    if (first === -1) first = 0;
-    enShow(first, false);
+    // 接著上次的那一回
+    let ok = false;
+    try {
+      const d = JSON.parse(localStorage.getItem('enRound2') || 'null');
+      if (d && EN_TYPES.some(t => t.id === d.type) && Array.isArray(d.round) && d.round.length &&
+          d.round.every(k => Number.isInteger(k) && k >= 0 && k < en.order.length) && Array.isArray(d.rdone)) {
+        en.type = d.type; en.round = d.round; en.rdone = d.round.map((_, i) => !!d.rdone[i]); en.offsets = d.offsets || {};
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok) { enNewRound('all'); }
+    else {
+      enRenderTypes();
+      const first = en.rdone.findIndex(x => !x);
+      enShowPos(first === -1 ? 0 : first, false);
+    }
     enStopMic();
   })();
 
@@ -4635,7 +4897,7 @@
       playTone(930, 'triangle', 0.1, 0.05, 0.1);
       whPop(h, '+10');
       // 打到動物時念出牠的英文名字
-      if (Math.random() < 0.5) enSpeakText(m.dataset.kind, 0.9);
+      if (Math.random() < 0.5) enPlayClip(enWordClip(m.dataset.kind), m.dataset.kind, null, 0.9);
     }
     m.classList.remove('up');
     m.classList.add('bonk');
