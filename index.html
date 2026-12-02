@@ -1039,7 +1039,8 @@
     }
     .en-page { flex-direction: row !important; }
     .en-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-    .en-types { width: 168px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+    .en-types { width: 196px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+    .en-unit-sel { width: 100%; font-size: 15px; font-weight: 900; padding: 8px 6px; border-radius: 12px; border: 2px solid #93c5fd; background: #eff6ff; color: #1d4ed8; }
     .en-types-title { font-size: 13px; font-weight: 900; color: #64748b; margin-top: 2px; }
     .en-type-btns { display: flex; flex-direction: column; gap: 6px; }
     .en-type {
@@ -1062,6 +1063,7 @@
       .en-type { flex: 1; text-align: center; padding: 8px 4px; font-size: 15px; }
       .en-type small { display: none; }
       .en-types-title { display: none; }
+      .en-unit-sel { width: 100%; }
       .en-round { grid-template-columns: repeat(13, 1fr); width: 100%; }
       .en-dot { aspect-ratio: auto; height: 28px; font-size: 12px; }
     }
@@ -1186,6 +1188,32 @@
     .part-toast { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -20px); z-index: 400; background: #facc15; color: #713f12; font-weight: 900; font-size: 22px; padding: 12px 22px; border-radius: 50px; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
     .part-toast.show { opacity: 1; transform: translate(-50%, 0); }
     @media (orientation: portrait) { .mod-body { flex-direction: column; } .mod-left { flex: none; } .mod-preview { height: 200px; flex: none; } }
+    /* ===== 寫名字 ===== */
+    .zy-name-btn { width: 100%; border: none; border-radius: 14px; padding: 10px; font-size: 18px; font-weight: 900; color: #fff; background: #7c3aed; box-shadow: 0 3px 0 #5b21b6; cursor: pointer; }
+    .name-body { flex: 1; min-height: 0; display: flex; gap: 14px; }
+    .name-boxwrap { flex: 0 0 auto; height: 100%; aspect-ratio: 1; max-width: 60%; display: flex; align-items: center; justify-content: center; }
+    .name-box { position: relative; width: 100%; aspect-ratio: 1; max-height: 100%; background: #fff; border: 4px solid #dc2626; border-radius: 8px; box-shadow: 0 4px 0 #fecaca; overflow: hidden; touch-action: none; }
+    .name-box.done-good { border-color: var(--success-border); box-shadow: 0 4px 0 #bbf7d0; }
+    .name-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .name-grid line { stroke: #fca5a5; stroke-width: .5; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+    #nameWriter { position: absolute; inset: 0; }
+    #nameWriter svg { width: 100%; height: 100%; display: block; }
+    .name-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .name-chars { display: flex; gap: 10px; }
+    .name-ch { position: relative; flex: 1; aspect-ratio: 1; max-height: 130px; border: 3px solid #e2e8f0; background: #f8fafc; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    .name-ch .c { font-size: clamp(40px, 7vh, 64px); line-height: 1; color: var(--dark); }
+    .name-ch .s { font-size: 13px; min-height: 16px; color: #f59e0b; margin-top: 4px; }
+    .name-ch.cur { border-color: var(--primary); background: #ffedd5; }
+    .name-ch.done { background: #dcfce7; border-color: #86efac; }
+    .name-ch.cur.done { border-color: var(--primary); }
+    .name-info { text-align: center; font-size: 18px; font-weight: 900; color: #475569; }
+    @media (orientation: portrait) {
+      .name-body { flex-direction: column; }
+      .name-card { height: 100%; }
+      .name-boxwrap { height: auto; width: 100%; max-width: none; max-height: 52%; }
+      .name-ch { max-height: 96px; }
+      .name-box { height: 100%; width: auto; }
+    }
   </style>
 </head>
 <body>
@@ -1243,6 +1271,8 @@
   <!-- 英文跟讀（一頁一題） -->
   <div class="en-page english-only" id="enPage">
     <div class="en-types">
+      <div class="en-types-title">選課</div>
+      <select class="en-unit-sel" id="enUnitSel"></select>
       <div class="en-types-title">選題型</div>
       <div class="en-type-btns" id="enTypeBtns"></div>
       <div class="en-types-title" id="enRoundTitle">這一回</div>
@@ -1282,7 +1312,7 @@
       <div class="en-start-card">
         <div style="font-size:64px;">🦁🐼🐨</div>
         <h2 style="margin:6px 0;">English 跟我念</h2>
-        <p style="margin:0 0 12px; color:#475569; font-weight:700;">先聽老師念 → 換你大聲念 → 大人按 ✅（或 Enter）下一題<br>整課 25 題念完就能玩聖誕老公公接禮物！左邊可以選題型。</p>
+        <p style="margin:0 0 12px; color:#475569; font-weight:700;">先聽老師念 → 換你大聲念 → 大人按 ✅（或 Enter）下一題<br>整課念完就能玩聖誕老公公接禮物！左邊可以選課、選題型。</p>
         <button class="btn-big" id="enStartBtn">▶ 開始</button>
       </div>
     </div>
@@ -1315,6 +1345,7 @@
       </div>
     </div>
     <div class="zy-side">
+      <button class="zy-name-btn" id="zyNameBtn">✍️ 寫我的名字：劉禹碩</button>
       <div class="zy-info">
         <div class="zy-big" id="zyBig">ㄅ</div>
         <div>
@@ -1386,6 +1417,45 @@
     <div class="big-car"><img id="newCarImg" alt=""></div>
     <div style="font-size:22px; font-weight:900; color:var(--primary); margin-bottom:10px;" id="newCarName"></div>
     <button class="btn-big" id="newCarOk">太棒了！</button>
+  </div>
+</div>
+
+<div class="mod-screen" id="nameScreen">
+  <div class="mod-card name-card">
+    <div class="mod-head">
+      <div class="mod-title">✍️ 寫我的名字</div>
+      <div class="mod-parts" id="nameStarTotal">⭐ 0</div>
+      <button class="rc-btn rc-btn-exit" id="nameClose">✕ 回到寫字</button>
+    </div>
+    <div class="name-body">
+      <div class="name-boxwrap">
+        <div class="name-box" id="nameBox">
+          <svg class="name-grid" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="0" y1="50" x2="100" y2="50"/><line x1="50" y1="0" x2="50" y2="100"/>
+            <line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/>
+          </svg>
+          <div id="nameWriter"></div>
+          <div class="zy-stamp" id="nameStamp">💮</div>
+        </div>
+      </div>
+      <div class="name-side">
+        <div class="name-chars" id="nameChars"></div>
+        <div class="name-info" id="nameInfo">劉：15 劃</div>
+        <div class="zy-mode">
+          <button data-namemode="trace" class="active">👀 看著描</button>
+          <button data-namemode="free">💪 自己寫</button>
+        </div>
+        <div class="zy-row">
+          <button class="zy-btn blue" id="nameAnim">▶ 看筆順</button>
+          <button class="zy-btn gray" id="nameRestart">🧹 重寫</button>
+        </div>
+        <div class="zy-result" id="nameMsg">照著淡淡的字，一筆一筆描！</div>
+        <div class="zy-row">
+          <button class="zy-btn teal" id="namePrev">◀ 上一個字</button>
+          <button class="zy-btn teal" id="nameNext">下一個字 ▶</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1524,6 +1594,16 @@
   </div>
 </div>
 
+<script>
+/* Hanzi Writer v3.7.3 (MIT License) https://github.com/chanind/hanzi-writer */
+/**
+ * Hanzi Writer v3.7.3 | https://chanind.github.io/hanzi-writer
+ */
+
+var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof window?global:window,s=i.performance&&(()=>i.performance.now())||(()=>Date.now()),o=(null===(t=i.requestAnimationFrame)||void 0===t?void 0:t.bind(i))||(t=>setTimeout(()=>t(s()),1e3/60)),n=(null===(e=i.cancelAnimationFrame)||void 0===e?void 0:e.bind(i))||clearTimeout;function a(t){return t[t.length-1]}const h=(t,e)=>t<0?e+t:t;function l(t,e){const r={...t};for(const i in e){const s=t[i],o=e[i];s!==o&&(s&&o&&"object"==typeof s&&"object"==typeof o&&!Array.isArray(o)?r[i]=l(s,o):r[i]=o)}return r}let c=0;function d(){return c++,c}function u(t){return t.reduce((t,e)=>e+t,0)/t.length}function _(t){const e=t.toUpperCase().trim();if(/^#([A-F0-9]{3}){1,2}$/.test(e)){let t=e.substring(1).split("");3===t.length&&(t=[t[0],t[0],t[1],t[1],t[2],t[2]]);const r=""+t.join("");return{r:parseInt(r.slice(0,2),16),g:parseInt(r.slice(2,4),16),b:parseInt(r.slice(4,6),16),a:1}}const r=e.match(/^RGBA?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*(\d*\.?\d+))?\)$/);if(r)return{r:parseInt(r[1],10),g:parseInt(r[2],10),b:parseInt(r[3],10),a:parseFloat(r[4]||1,10)};throw new Error("Invalid color: "+t)}function p(t,e){const r={};for(let i=0;i<e;i++)r[i]=t;return r}function g(t,e){const r={};for(let i=0;i<t;i++)r[i]=e(i);return r}const k=(null===(r=i.navigator)||void 0===r?void 0:r.userAgent)||"",m=k.indexOf("MSIE ")>0||k.indexOf("Trident/")>0||k.indexOf("Edge/")>0,f=()=>{};class v{constructor(t,e,r=f){this._mutationChains=[],this._onStateChange=r,this.state={options:{drawingFadeDuration:e.drawingFadeDuration,drawingWidth:e.drawingWidth,drawingColor:_(e.drawingColor),strokeColor:_(e.strokeColor),outlineColor:_(e.outlineColor),radicalColor:_(e.radicalColor||e.strokeColor),highlightColor:_(e.highlightColor)},character:{main:{opacity:e.showCharacter?1:0,strokes:{}},outline:{opacity:e.showOutline?1:0,strokes:{}},highlight:{opacity:1,strokes:{}}},userStrokes:null};for(let e=0;e<t.strokes.length;e++)this.state.character.main.strokes[e]={opacity:1,displayPortion:1},this.state.character.outline.strokes[e]={opacity:1,displayPortion:1},this.state.character.highlight.strokes[e]={opacity:0,displayPortion:1}}overwriteOnStateChange(t){this._onStateChange=t}updateState(t){const e=l(this.state,t);this._onStateChange(e,this.state),this.state=e}run(t,e={}){const r=t.map(t=>t.scope);return this.cancelMutations(r),new Promise(i=>{const s={_isActive:!0,_index:0,_resolve:i,_mutations:t,_loop:e.loop,_scopes:r};this._mutationChains.push(s),this._run(s)})}_run(t){if(!t._isActive)return;const e=t._mutations;if(t._index>=e.length){if(!t._loop)return t._isActive=!1,this._mutationChains=this._mutationChains.filter(e=>e!==t),void t._resolve({canceled:!1});t._index=0}t._mutations[t._index].run(this).then(()=>{t._isActive&&(t._index++,this._run(t))})}_getActiveMutations(){return this._mutationChains.map(t=>t._mutations[t._index])}pauseAll(){this._getActiveMutations().forEach(t=>t.pause())}resumeAll(){this._getActiveMutations().forEach(t=>t.resume())}cancelMutations(t){for(const e of this._mutationChains)for(const r of e._scopes)for(const i of t)(r.startsWith(i)||i.startsWith(r))&&this._cancelMutationChain(e)}cancelAll(){this.cancelMutations([""])}_cancelMutationChain(t){var e;t._isActive=!1;for(let e=t._index;e<t._mutations.length;e++)t._mutations[e].cancel(this);null===(e=t._resolve)||void 0===e||e.call(t,{canceled:!0}),this._mutationChains=this._mutationChains.filter(e=>e!==t)}}const y=(t,e)=>({x:t.x-e.x,y:t.y-e.y}),C=t=>Math.sqrt(Math.pow(t.x,2)+Math.pow(t.y,2)),S=(t,e)=>C(y(t,e)),w=(t,e=1)=>{const r=10*e;return{x:Math.round(r*t.x)/r,y:Math.round(r*t.y)/r}},P=t=>{let e=t[0];return t.slice(1).reduce((t,r)=>{const i=S(r,e);return e=r,t+i},0)},D=(t,e,r)=>{const i=y(e,t),s=r/C(i);return{x:e.x+s*i.x,y:e.y+s*i.y}},x=t=>{const e=((t,e=30)=>{const r=P(t)/(e-1),i=[t[0]],s=a(t),o=t.slice(1);for(let t=0;t<e-2;t++){let t=a(i),e=r,s=!1;for(;!s;){const r=S(t,o[0]);if(r<e)e-=r,t=o.shift();else{const n=D(t,o[0],e-r);i.push(n),s=!0}}}return i.push(s),i})(t),r={x:u(e.map(t=>t.x)),y:u(e.map(t=>t.y))},i=e.map(t=>y(t,r)),s=Math.sqrt(u([Math.pow(i[0].x,2)+Math.pow(i[0].y,2),Math.pow(a(i).x,2)+Math.pow(a(i).y,2)]));return((t,e=.05)=>{const r=t.slice(0,1);for(const i of t.slice(1)){const t=r[r.length-1],s=S(i,t);if(s>e){const o=Math.ceil(s/e),n=s/o;for(let e=0;e<o;e++)r.push(D(i,t,-1*n*(e+1)))}else r.push(i)}return r})(i.map(t=>({x:t.x/s,y:t.y/s})))};function M(t,e=!1){const r=w(t[0]),i=t.slice(1);let s=`M ${r.x} ${r.y}`;return i.forEach(t=>{const e=w(t);s+=` L ${e.x} ${e.y}`}),e&&(s+="Z"),s}const R=(t,e)=>{const r=(t=>{if(t.length<3)return t;const e=[t[0],t[1]];return t.slice(2).forEach(t=>{const r=e.length,i=y(t,e[r-1]),s=y(e[r-1],e[r-2]);i.y*s.x-i.x*s.y==0&&e.pop(),e.push(t)}),e})(t);if(r.length<2)return r;const i=r[1],s=r[0],o=D(i,s,e),n=r.slice(1);return n.unshift(o),n};class T{constructor(t,e,r,i=!1){this.path=t,this.points=e,this.strokeNum=r,this.isInRadical=i}getStartingPoint(){return this.points[0]}getEndingPoint(){return this.points[this.points.length-1]}getLength(){return P(this.points)}getVectors(){let t=this.points[0];return this.points.slice(1).map(e=>{const r=y(e,t);return t=e,r})}getDistance(t){const e=this.points.map(e=>S(e,t));return Math.min(...e)}getAverageDistance(t){return t.reduce((t,e)=>t+this.getDistance(e),0)/t.length}}class A{constructor(t,e){this.symbol=t,this.strokes=e}}function O({radStrokes:t,strokes:e,medians:r}){return e.map((e,i)=>{const s=r[i].map(t=>{const[e,r]=t;return{x:e,y:r}});return new T(e,s,i,(o=i,(null!==(n=null==t?void 0:t.indexOf(o))&&void 0!==n?n:-1)>=0));var o,n})}const[b,$]=[{x:0,y:-124},{x:1024,y:900}],z=$.x-b.x,L=$.y-b.y;class E{constructor(t){const{padding:e,width:r,height:i}=t;this.padding=e,this.width=r,this.height=i;const s=r-2*e,o=i-2*e,n=s/z,a=o/L;this.scale=Math.min(n,a);const h=e+(s-this.scale*z)/2,l=e+(o-this.scale*L)/2;this.xOffset=-1*b.x*this.scale+h,this.yOffset=-1*b.y*this.scale+l}convertExternalPoint(t){return{x:(t.x-this.xOffset)/this.scale,y:(this.height-this.yOffset-t.y)/this.scale}}}const W=(t,e)=>{const r=(t=>{const e=[];let r=t[0];return t.slice(1).forEach(t=>{e.push(y(t,r)),r=t}),e})(t),i=e.getVectors();return u(r.map(t=>{const e=i.map(e=>{return i=t,((r=e).x*i.x+r.y*i.y)/C(r)/C(i);var r,i});return Math.max(...e)}))>0},H=t=>{if(t.length<2)return t;const[e,...r]=t,i=[e];for(const t of r)s=t,o=i[i.length-1],(s.x!==o.x||s.y!==o.y)&&i.push(t);var s,o;return i},F=[Math.PI/16,Math.PI/32,0,-1*Math.PI/32,-1*Math.PI/16],I=(t,e,r)=>{const i=x(t),s=x(e);let o=1/0;return F.forEach(t=>{const e=((t,e)=>{const r=t.length>=e.length?t:e,i=t.length>=e.length?e:t,s=(t,e,s,o)=>{if(0===t&&0===e)return S(r[0],i[0]);if(t>0&&0===e)return Math.max(s[0],S(r[t],i[0]));const n=o[o.length-1];return 0===t&&e>0?Math.max(n,S(r[0],i[e])):Math.max(Math.min(s[e],s[e-1],n),S(r[t],i[e]))};let o=[];for(let t=0;t<r.length;t++){const e=[];for(let r=0;r<i.length;r++)e.push(s(t,r,o,e));o=e}return o[i.length-1]})(i,((t,e)=>t.map(t=>({x:Math.cos(e)*t.x-Math.sin(e)*t.y,y:Math.sin(e)*t.x+Math.cos(e)*t.y})))(s,t));e<o&&(o=e)}),o<=.4*r},B=(t,e,r)=>{const{leniency:i=1,isOutlineVisible:s=!1,checkBackwards:o=!0,averageDistanceThreshold:n=350}=r,a=e.getAverageDistance(t),h=a<=n*(s||e.strokeNum>0?.5:1)*i;if(!h)return{isMatch:!1,avgDist:a,meta:{isStrokeBackwards:!1}};const l=((t,e,r)=>{const i=S(e.getStartingPoint(),t[0]),s=S(e.getEndingPoint(),t[t.length-1]);return i<=250*r&&s<=250*r})(t,e,i),c=W(t,e),d=I(t,e.points,i),u=((t,e,r)=>r*(P(t)+25)/(e.getLength()+25)>=.35)(t,e,i),_=h&&l&&c&&d&&u;if(o&&!_){if(B([...t].reverse(),e,{...r,checkBackwards:!1}).isMatch)return{isMatch:_,avgDist:a,meta:{isStrokeBackwards:!0}}}return{isMatch:_,avgDist:a,meta:{isStrokeBackwards:!1}}};class q{constructor(t,e,r){this.id=t,this.points=[e],this.externalPoints=[r]}appendPoint(t,e){this.points.push(t),this.externalPoints.push(e)}}class N{constructor(t,e,r={}){this._tick=t=>{if(null!==this._startPauseTime)return;const e=Math.min(1,(t-this._startTime-this._pausedDuration)/this._duration);if(1===e)this._renderState.updateState(this._values),this._frameHandle=void 0,this.cancel(this._renderState);else{const t=V(e),r=j(this._startState,this._values,t);this._renderState.updateState(r),this._frameHandle=o(this._tick)}},this.scope=t,this._valuesOrCallable=e,this._duration=r.duration||0,this._force=r.force,this._pausedDuration=0,this._startPauseTime=null}run(t){return this._values||this._inflateValues(t),0===this._duration&&t.updateState(this._values),0===this._duration||U(t.state,this._values)?Promise.resolve():(this._renderState=t,this._startState=t.state,this._startTime=performance.now(),this._frameHandle=o(this._tick),new Promise(t=>{this._resolve=t}))}_inflateValues(t){let e=this._valuesOrCallable;"function"==typeof this._valuesOrCallable&&(e=this._valuesOrCallable(t.state)),this._values=function(t,e){const r=t.split("."),i={};let s=i;for(let t=0;t<r.length;t++){const i=t===r.length-1?e:{};s[r[t]]=i,s=i}return i}(this.scope,e)}pause(){null===this._startPauseTime&&(this._frameHandle&&n(this._frameHandle),this._startPauseTime=performance.now())}resume(){null!==this._startPauseTime&&(this._frameHandle=o(this._tick),this._pausedDuration+=performance.now()-this._startPauseTime,this._startPauseTime=null)}cancel(t){var e;null===(e=this._resolve)||void 0===e||e.call(this),this._resolve=void 0,n(this._frameHandle||-1),this._frameHandle=void 0,this._force&&(this._values||this._inflateValues(t),t.updateState(this._values))}}function j(t,e,r){const i={};for(const s in e){const o=e[s],n=null==t?void 0:t[s];i[s]="number"==typeof n&&"number"==typeof o&&o>=0?r*(o-n)+n:j(n,o,r)}return i}function U(t,e){for(const r in e){const i=e[r],s=null==t?void 0:t[r];if(i>=0){if(i!==s)return!1}else if(!U(s,i))return!1}return!0}N.Delay=class{constructor(t){this._duration=t,this._startTime=null,this._paused=!1,this.scope="delay."+t}run(){return this._startTime=s(),this._runningPromise=new Promise(t=>{this._resolve=t,this._timeout=setTimeout(()=>this.cancel(),this._duration)}),this._runningPromise}pause(){if(this._paused)return;const t=performance.now()-(this._startTime||0);this._duration=Math.max(0,this._duration-t),clearTimeout(this._timeout),this._paused=!0}resume(){this._paused&&(this._startTime=performance.now(),this._timeout=setTimeout(()=>this.cancel(),this._duration),this._paused=!1)}cancel(){clearTimeout(this._timeout),this._resolve&&this._resolve(),this._resolve=void 0}};const V=t=>-Math.cos(t*Math.PI)/2+.5,Q=(t,e,r)=>[new N(`character.${t}.strokes`,p({opacity:1,displayPortion:1},e.strokes.length),{duration:r,force:!0})],G=(t,e,r)=>[new N("character."+t,{opacity:1,strokes:p({opacity:1,displayPortion:1},e.strokes.length)},{duration:r,force:!0})],X=(t,e,r)=>[new N(`character.${t}.opacity`,0,{duration:r,force:!0}),...Q(t,e,0)],K=(t,e,r)=>[new N("options."+t,e,{duration:r})],Y=(t,e,r)=>{const i=t.strokeNum,s=(t.getLength()+600)/(3*r);return[new N("options.highlightColor",e),new N("character.highlight",{opacity:1,strokes:{[i]:{displayPortion:0,opacity:0}}}),new N("character.highlight.strokes."+i,{displayPortion:1,opacity:1},{duration:s}),new N(`character.highlight.strokes.${i}.opacity`,0,{duration:s,force:!0})]},J=(t,e,r)=>{const i=e.strokeNum,s=(e.getLength()+600)/(3*r);return[new N("character."+t,{opacity:1,strokes:{[i]:{displayPortion:0,opacity:1}}}),new N(`character.${t}.strokes.${i}.displayPortion`,1,{duration:s})]},Z=(t,e,r,i,s)=>{let o=X(t,e,r);return o=o.concat(Q(t,e,0)),o.push(new N("character."+t,{opacity:1,strokes:p({opacity:0},e.strokes.length)},{force:!0})),e.strokes.forEach((e,r)=>{r>0&&o.push(new N.Delay(s)),o=o.concat(J(t,e,i))}),o},tt=t=>(null==t?void 0:t.map(t=>new N("userStrokes."+t,null,{force:!0})))||[];class et{constructor(t,e,r){this._currentStrokeIndex=0,this._mistakesOnStroke=0,this._totalMistakes=0,this._character=t,this._renderState=e,this._isActive=!1,this._positioner=r}startQuiz(t){this._userStrokesIds&&this._renderState.run(tt(this._userStrokesIds)),this._userStrokesIds=[],this._isActive=!0,this._options=t;const e=h(t.quizStartStrokeNum,this._character.strokes.length);return this._currentStrokeIndex=Math.min(e,this._character.strokes.length-1),this._mistakesOnStroke=0,this._totalMistakes=0,this._renderState.run((r=this._character,i=t.strokeFadeDuration,s=this._currentStrokeIndex,[...X("main",r,i),new N("character.highlight",{opacity:1,strokes:p({opacity:0},r.strokes.length)},{force:!0}),new N("character.main",{opacity:1,strokes:g(r.strokes.length,t=>({opacity:t<s?1:0}))},{force:!0})]));var r,i,s}startUserStroke(t){var e;if(!this._isActive)return null;if(this._userStroke)return this.endUserStroke();const r=this._positioner.convertExternalPoint(t),i=d();return this._userStroke=new q(i,r,t),null===(e=this._userStrokesIds)||void 0===e||e.push(i),this._renderState.run(((t,e)=>[new N("quiz.activeUserStrokeId",t,{force:!0}),new N("userStrokes."+t,{points:[e],opacity:1},{force:!0})])(i,r))}continueUserStroke(t){if(!this._userStroke)return Promise.resolve();const e=this._positioner.convertExternalPoint(t);this._userStroke.appendPoint(e,t);const r=this._userStroke.points.slice(0);return this._renderState.run((i=this._userStroke.id,[new N(`userStrokes.${i}.points`,r,{force:!0})]));var i}setPositioner(t){this._positioner=t}endUserStroke(){var t,e,r;if(!this._userStroke)return;if(this._renderState.run((e=this._userStroke.id,r=null!==(t=this._options.drawingFadeDuration)&&void 0!==t?t:300,[new N(`userStrokes.${e}.opacity`,0,{duration:r})])),1===this._userStroke.points.length)return void(this._userStroke=void 0);const{acceptBackwardsStrokes:i,markStrokeCorrectAfterMisses:s}=this._options,o=this._getCurrentStroke(),{isMatch:n,meta:a}=function(t,e,r,i={}){const s=e.strokes,o=H(t.points);if(o.length<2)return{isMatch:!1,meta:{isStrokeBackwards:!1}};const{isMatch:n,meta:a,avgDist:h}=B(o,s[r],i);if(!n)return{isMatch:n,meta:a};const l=s.slice(r+1);let c=h;for(let t=0;t<l.length;t++){const{isMatch:e,avgDist:r}=B(o,l[t],{...i,checkBackwards:!1});e&&r<c&&(c=r)}if(c<h){const t=.6*(c+h)/(2*h),{isMatch:e,meta:n}=B(o,s[r],{...i,leniency:(i.leniency||1)*t});return{isMatch:e,meta:n}}return{isMatch:n,meta:a}}(this._userStroke,this._character,this._currentStrokeIndex,{isOutlineVisible:this._renderState.state.character.outline.opacity>0,leniency:this._options.leniency,averageDistanceThreshold:this._options.averageDistanceThreshold}),h=s&&this._mistakesOnStroke+1>=s;if(n||h||a.isStrokeBackwards&&i)this._handleSuccess(a);else{this._handleFailure(a);const{showHintAfterMisses:t,highlightColor:e,strokeHighlightSpeed:r}=this._options;!1!==t&&this._mistakesOnStroke>=t&&this._renderState.run(Y(o,_(e),r))}this._userStroke=void 0}cancel(){this._isActive=!1,this._userStrokesIds&&this._renderState.run(tt(this._userStrokesIds))}_getStrokeData({isCorrect:t,meta:e}){return{character:this._character.symbol,strokeNum:this._currentStrokeIndex,mistakesOnStroke:this._mistakesOnStroke,totalMistakes:this._totalMistakes,strokesRemaining:this._character.strokes.length-this._currentStrokeIndex-(t?1:0),drawnPath:(r=this._userStroke,{pathString:M(r.externalPoints),points:r.points.map(t=>w(t))}),isBackwards:e.isStrokeBackwards};var r}nextStroke(){if(!this._options)return;const{strokes:t,symbol:e}=this._character,{onComplete:r,highlightOnComplete:i,strokeFadeDuration:s,highlightCompleteColor:o,highlightColor:n,strokeHighlightDuration:a}=this._options;let h=(l="main",c=this._currentStrokeIndex,[new N(`character.${l}.strokes.${c}`,{displayPortion:1,opacity:1},{duration:s,force:!0})]);var l,c;this._mistakesOnStroke=0,this._currentStrokeIndex+=1;this._currentStrokeIndex===t.length&&(this._isActive=!1,null==r||r({character:e,totalMistakes:this._totalMistakes}),i&&(h=h.concat(((t,e,r)=>[new N("options.highlightColor",e),...X("highlight",t),...G("highlight",t,r/2),...X("highlight",t,r/2)])(this._character,_(o||n),2*(a||0))))),this._renderState.run(h)}_handleSuccess(t){if(!this._options)return;const{onCorrectStroke:e}=this._options;null==e||e({...this._getStrokeData({isCorrect:!0,meta:t})}),this.nextStroke()}_handleFailure(t){var e,r;this._mistakesOnStroke+=1,this._totalMistakes+=1,null===(e=(r=this._options).onMistake)||void 0===e||e.call(r,this._getStrokeData({isCorrect:!1,meta:t}))}_getCurrentStroke(){return this._character.strokes[this._currentStrokeIndex]}}function rt(t){return document.createElementNS("http://www.w3.org/2000/svg",t)}function it(t,e,r){t.setAttributeNS(null,e,r)}function st(t,e){Object.keys(e).forEach(r=>it(t,r,e[r]))}function ot(t){var e;null==t||null===(e=t.parentNode)||void 0===e||e.removeChild(t)}class nt{constructor(t){this.stroke=t,this._pathLength=t.getLength()+nt.STROKE_WIDTH/2}_getStrokeDashoffset(t){return.999*this._pathLength*(1-t)}_getColor({strokeColor:t,radicalColor:e}){return e&&this.stroke.isInRadical?e:t}}nt.STROKE_WIDTH=200;class at extends nt{constructor(t){super(t),this._oldProps=void 0}mount(t){this._animationPath=rt("path"),this._clip=rt("clipPath"),this._strokePath=rt("path");const e="mask-"+d();it(this._clip,"id",e),it(this._strokePath,"d",this.stroke.path),this._animationPath.style.opacity="0",it(this._animationPath,"clip-path",function(t){let e="";return window.location&&window.location.href&&(e=window.location.href.replace(/#[^#]*$/,"").replace(/"/gi,"%22")),`url("${e}#${t}")`}(e));const r=R(this.stroke.points,100);return it(this._animationPath,"d",M(r)),st(this._animationPath,{stroke:"#FFFFFF","stroke-width":200..toString(),fill:"none","stroke-linecap":"round","stroke-linejoin":"miter","stroke-dasharray":`${this._pathLength},${this._pathLength}`}),this._clip.appendChild(this._strokePath),t.defs.appendChild(this._clip),t.svg.appendChild(this._animationPath),this}render(t){var e,r;if(t===this._oldProps||!this._animationPath)return;t.displayPortion!==(null===(e=this._oldProps)||void 0===e?void 0:e.displayPortion)&&(this._animationPath.style.strokeDashoffset=this._getStrokeDashoffset(t.displayPortion).toString());const i=this._getColor(t);if(!this._oldProps||i!==this._getColor(this._oldProps)){const{r:t,g:e,b:r,a:s}=i;st(this._animationPath,{stroke:`rgba(${t},${e},${r},${s})`})}t.opacity!==(null===(r=this._oldProps)||void 0===r?void 0:r.opacity)&&(this._animationPath.style.opacity=t.opacity.toString()),this._oldProps=t}}class ht{constructor(t){this._oldProps=void 0,this._strokeRenderers=t.strokes.map(t=>new at(t))}mount(t){const e=t.createSubRenderTarget();this._group=e.svg,this._strokeRenderers.forEach(t=>{t.mount(e)})}render(t){var e,r;if(t===this._oldProps||!this._group)return;const{opacity:i,strokes:s,strokeColor:o,radicalColor:n=null}=t;var a;i!==(null===(e=this._oldProps)||void 0===e?void 0:e.opacity)&&(this._group.style.opacity=i.toString(),m||(0===i?this._group.style.display="none":0===(null===(a=this._oldProps)||void 0===a?void 0:a.opacity)&&this._group.style.removeProperty("display")));const h=!this._oldProps||o!==this._oldProps.strokeColor||n!==this._oldProps.radicalColor;if(h||s!==(null===(r=this._oldProps)||void 0===r?void 0:r.strokes))for(let t=0;t<this._strokeRenderers.length;t++){var l;!h&&null!==(l=this._oldProps)&&void 0!==l&&l.strokes&&s[t]===this._oldProps.strokes[t]||this._strokeRenderers[t].render({strokeColor:o,radicalColor:n,opacity:s[t].opacity,displayPortion:s[t].displayPortion})}this._oldProps=t}}class lt{constructor(){this._oldProps=void 0}mount(t){this._path=rt("path"),t.svg.appendChild(this._path)}render(t){var e,r,i,s;if(this._path&&t!==this._oldProps){if(t.strokeColor!==(null===(e=this._oldProps)||void 0===e?void 0:e.strokeColor)||t.strokeWidth!==(null===(r=this._oldProps)||void 0===r?void 0:r.strokeWidth)){const{r:e,g:r,b:i,a:s}=t.strokeColor;st(this._path,{fill:"none",stroke:`rgba(${e},${r},${i},${s})`,"stroke-width":t.strokeWidth.toString(),"stroke-linecap":"round","stroke-linejoin":"round"})}t.opacity!==(null===(i=this._oldProps)||void 0===i?void 0:i.opacity)&&it(this._path,"opacity",t.opacity.toString()),t.points!==(null===(s=this._oldProps)||void 0===s?void 0:s.points)&&it(this._path,"d",M(t.points)),this._oldProps=t}}destroy(){ot(this._path)}}class ct{constructor(t){this.node=t}addPointerStartListener(t){this.node.addEventListener("mousedown",e=>{t(this._eventify(e,this._getMousePoint))}),this.node.addEventListener("touchstart",e=>{t(this._eventify(e,this._getTouchPoint))})}addPointerMoveListener(t){this.node.addEventListener("mousemove",e=>{t(this._eventify(e,this._getMousePoint))}),this.node.addEventListener("touchmove",e=>{t(this._eventify(e,this._getTouchPoint))})}addPointerEndListener(t){document.addEventListener("mouseup",t),document.addEventListener("touchend",t)}getBoundingClientRect(){return this.node.getBoundingClientRect()}updateDimensions(t,e){this.node.setAttribute("width",""+t),this.node.setAttribute("height",""+e)}_eventify(t,e){return{getPoint:()=>e.call(this,t),preventDefault:()=>t.preventDefault()}}_getMousePoint(t){const{left:e,top:r}=this.getBoundingClientRect();return{x:t.clientX-e,y:t.clientY-r}}_getTouchPoint(t){const{left:e,top:r}=this.getBoundingClientRect();return{x:t.touches[0].clientX-e,y:t.touches[0].clientY-r}}}class dt extends ct{constructor(t,e){super(t),this.svg=t,this.defs=e,"createSVGPoint"in t&&(this._pt=t.createSVGPoint())}static init(t,e="100%",r="100%"){const i="string"==typeof t?document.getElementById(t):t;if(!i)throw new Error("HanziWriter target element not found: "+t);const s=i.nodeName.toUpperCase(),o=(()=>{if("SVG"===s||"G"===s)return i;{const t=rt("svg");return i.appendChild(t),t}})();st(o,{width:e,height:r});const n=rt("defs");return o.appendChild(n),new dt(o,n)}createSubRenderTarget(){const t=rt("g");return this.svg.appendChild(t),new dt(t,this.defs)}_getMousePoint(t){if(this._pt&&(this._pt.x=t.clientX,this._pt.y=t.clientY,"getScreenCTM"in this.node)){var e;const t=this._pt.matrixTransform(null===(e=this.node.getScreenCTM())||void 0===e?void 0:e.inverse());return{x:t.x,y:t.y}}return super._getMousePoint.call(this,t)}_getTouchPoint(t){if(this._pt&&(this._pt.x=t.touches[0].clientX,this._pt.y=t.touches[0].clientY,"getScreenCTM"in this.node)){var e;const t=this._pt.matrixTransform(null===(e=this.node.getScreenCTM())||void 0===e?void 0:e.inverse());return{x:t.x,y:t.y}}return super._getTouchPoint(t)}}var ut={HanziWriterRenderer:class{constructor(t,e){this._character=t,this._positioner=e,this._mainCharRenderer=new ht(t),this._outlineCharRenderer=new ht(t),this._highlightCharRenderer=new ht(t),this._userStrokeRenderers={}}mount(t){const e=t.createSubRenderTarget(),r=e.svg,{xOffset:i,yOffset:s,height:o,scale:n}=this._positioner;it(r,"transform",`translate(${i}, ${o-s}) scale(${n}, ${-1*n})`),this._outlineCharRenderer.mount(e),this._mainCharRenderer.mount(e),this._highlightCharRenderer.mount(e),this._positionedTarget=e}render(t){const{main:e,outline:r,highlight:i}=t.character,{outlineColor:s,radicalColor:o,highlightColor:n,strokeColor:a,drawingWidth:h,drawingColor:l}=t.options;this._outlineCharRenderer.render({opacity:r.opacity,strokes:r.strokes,strokeColor:s}),this._mainCharRenderer.render({opacity:e.opacity,strokes:e.strokes,strokeColor:a,radicalColor:o}),this._highlightCharRenderer.render({opacity:i.opacity,strokes:i.strokes,strokeColor:n});const c=t.userStrokes||{};for(const t in this._userStrokeRenderers){var d;if(!c[t])null===(d=this._userStrokeRenderers[t])||void 0===d||d.destroy(),delete this._userStrokeRenderers[t]}for(const t in c){const e=c[t];if(!e)continue;const r={strokeWidth:h,strokeColor:l,...e};(()=>{if(this._userStrokeRenderers[t])return this._userStrokeRenderers[t];const e=new lt;return e.mount(this._positionedTarget),this._userStrokeRenderers[t]=e,e})().render(r)}}destroy(){ot(this._positionedTarget.svg),this._positionedTarget.defs.innerHTML=""}},createRenderTarget:dt.init};const _t=(t,e)=>{t.beginPath();const r=e[0],i=e.slice(1);t.moveTo(r.x,r.y);for(const e of i)t.lineTo(e.x,e.y);t.stroke()};class pt extends nt{constructor(t,e=!0){super(t),e&&Path2D?this._path2D=new Path2D(this.stroke.path):this._pathCmd=(t=>{const e=t.split(/(^|\s+)(?=[A-Z])/).filter(t=>" "!==t),r=[t=>t.beginPath()];for(const t of e){const[e,...i]=t.split(/\s+/),s=i.map(t=>parseFloat(t));"M"===e?r.push(t=>t.moveTo(...s)):"L"===e?r.push(t=>t.lineTo(...s)):"C"===e?r.push(t=>t.bezierCurveTo(...s)):"Q"===e&&r.push(t=>t.quadraticCurveTo(...s))}return t=>r.forEach(e=>e(t))})(this.stroke.path),this._extendedMaskPoints=R(this.stroke.points,nt.STROKE_WIDTH/2)}render(t,e){if(e.opacity<.05)return;var r;(t.save(),this._path2D)?t.clip(this._path2D):(null===(r=this._pathCmd)||void 0===r||r.call(this,t),t.globalAlpha=0,t.stroke(),t.clip());const{r:i,g:s,b:o,a:n}=this._getColor(e),a=1===n?`rgb(${i},${s},${o})`:`rgb(${i},${s},${o},${n})`,h=this._getStrokeDashoffset(e.displayPortion);t.globalAlpha=e.opacity,t.strokeStyle=a,t.fillStyle=a,t.lineWidth=nt.STROKE_WIDTH,t.lineCap="round",t.lineJoin="round",t.setLineDash([this._pathLength,this._pathLength],h),t.lineDashOffset=h,_t(t,this._extendedMaskPoints),t.restore()}}class gt{constructor(t){this._strokeRenderers=t.strokes.map(t=>new pt(t))}render(t,e){if(e.opacity<.05)return;const{opacity:r,strokeColor:i,radicalColor:s,strokes:o}=e;for(let e=0;e<this._strokeRenderers.length;e++)this._strokeRenderers[e].render(t,{strokeColor:i,radicalColor:s,opacity:o[e].opacity*r,displayPortion:o[e].displayPortion||0})}}function kt(t,e){if(e.opacity<.05)return;const{opacity:r,strokeWidth:i,strokeColor:s,points:o}=e,{r:n,g:a,b:h,a:l}=s;t.save(),t.globalAlpha=r,t.lineWidth=i,t.strokeStyle=`rgba(${n},${a},${h},${l})`,t.lineCap="round",t.lineJoin="round",_t(t,o),t.restore()}class mt extends ct{constructor(t){super(t)}static init(t,e="100%",r="100%"){const i="string"==typeof t?document.getElementById(t):t;if(!i)throw new Error("HanziWriter target element not found: "+t);const s=i.nodeName.toUpperCase(),o=(()=>{if("CANVAS"===s)return i;const t=document.createElement("canvas");return i.appendChild(t),t})();return o.setAttribute("width",e),o.setAttribute("height",r),new mt(o)}getContext(){return this.node.getContext("2d")}}var ft={HanziWriterRenderer:class{constructor(t,e){this.destroy=f,this._character=t,this._positioner=e,this._mainCharRenderer=new gt(t),this._outlineCharRenderer=new gt(t),this._highlightCharRenderer=new gt(t)}mount(t){this._target=t}_animationFrame(t){const{width:e,height:r,scale:i,xOffset:s,yOffset:o}=this._positioner,n=this._target.getContext();n.clearRect(0,0,e,r),n.save(),n.translate(s,r-o),n.transform(1,0,0,-1,0,0),n.scale(i,i),t(n),n.restore(),n.draw&&n.draw()}render(t){const{outline:e,main:r,highlight:i}=t.character,{outlineColor:s,strokeColor:o,radicalColor:n,highlightColor:a,drawingColor:h,drawingWidth:l}=t.options;this._animationFrame(c=>{this._outlineCharRenderer.render(c,{opacity:e.opacity,strokes:e.strokes,strokeColor:s}),this._mainCharRenderer.render(c,{opacity:r.opacity,strokes:r.strokes,strokeColor:o,radicalColor:n}),this._highlightCharRenderer.render(c,{opacity:i.opacity,strokes:i.strokes,strokeColor:a});const d=t.userStrokes||{};for(const t in d){const e=d[t];if(e){kt(c,{strokeWidth:l,strokeColor:h,...e})}}})}},createRenderTarget:mt.init};const vt={charDataLoader:(t,e,r)=>{const i=new XMLHttpRequest;i.overrideMimeType&&i.overrideMimeType("application/json"),i.open("GET",(t=>`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${t}.json`)(t),!0),i.onerror=t=>{r(i,t)},i.onreadystatechange=()=>{4===i.readyState&&(200===i.status?e(JSON.parse(i.responseText)):0!==i.status&&r&&r(i))},i.send(null)},onLoadCharDataError:null,onLoadCharDataSuccess:null,showOutline:!0,showCharacter:!0,renderer:"svg",width:0,height:0,padding:20,strokeAnimationSpeed:1,strokeFadeDuration:400,strokeHighlightDuration:200,strokeHighlightSpeed:2,delayBetweenStrokes:1e3,delayBetweenLoops:2e3,strokeColor:"#555",radicalColor:null,highlightColor:"#AAF",outlineColor:"#DDD",drawingColor:"#333",leniency:1,showHintAfterMisses:3,highlightOnComplete:!0,highlightCompleteColor:null,markStrokeCorrectAfterMisses:!1,acceptBackwardsStrokes:!1,quizStartStrokeNum:0,averageDistanceThreshold:350,drawingFadeDuration:300,drawingWidth:4,strokeWidth:2,outlineWidth:2,rendererOverride:{}};class yt{constructor(t){this._loadCounter=0,this._isLoading=!1,this.loadingFailed=!1,this._options=t}_debouncedLoad(t,e){const r=t=>{var r;e===this._loadCounter&&(null===(r=this._resolve)||void 0===r||r.call(this,t))},i=t=>{var r;e===this._loadCounter&&(null===(r=this._reject)||void 0===r||r.call(this,t))},s=this._options.charDataLoader(t,r,i);s&&("then"in s?s.then(r).catch(i):r(s))}_setupLoadingPromise(){return new Promise((t,e)=>{this._resolve=t,this._reject=e}).then(t=>{var e,r;return this._isLoading=!1,null===(e=(r=this._options).onLoadCharDataSuccess)||void 0===e||e.call(r,t),t}).catch(t=>{if(this._isLoading=!1,this.loadingFailed=!0,this._options.onLoadCharDataError)return void this._options.onLoadCharDataError(t);if(t instanceof Error)throw t;const e=new Error("Failed to load char data for "+this._loadingChar);throw e.reason=t,e})}loadCharData(t){this._loadingChar=t;const e=this._setupLoadingPromise();return this.loadingFailed=!1,this._isLoading=!0,this._loadCounter++,this._debouncedLoad(t,this._loadCounter),e}}class Ct{constructor(t,e={}){const{HanziWriterRenderer:r,createRenderTarget:i}="canvas"===e.renderer?ft:ut,s=e.rendererOverride||{};this._renderer={HanziWriterRenderer:s.HanziWriterRenderer||r,createRenderTarget:s.createRenderTarget||i},this.target=this._renderer.createRenderTarget(t,e.width,e.height),this._options=this._assignOptions(e),this._loadingManager=new yt(this._options),this._setupListeners()}static create(t,e,r){const i=new Ct(t,r);return i.setCharacter(e),i}static loadCharacterData(t,e={}){const r=(()=>{const{_loadingManager:r,_loadingOptions:i}=Ct;return(null==r?void 0:r._loadingChar)===t&&i===e?r:new yt({...vt,...e})})();return Ct._loadingManager=r,Ct._loadingOptions=e,r.loadCharData(t)}static getScalingTransform(t,e,r=0){const i=new E({width:t,height:e,padding:r});return{x:i.xOffset,y:i.yOffset,scale:i.scale,transform:(s=`\n        translate(${i.xOffset}, ${i.height-i.yOffset})\n        scale(${i.scale}, ${-1*i.scale})\n      `,s.replace(/^\s+/,"").replace(/\s+$/,"")).replace(/\s+/g," ")};var s}showCharacter(t={}){return this._options.showCharacter=!0,this._withData(()=>{var e;return null===(e=this._renderState)||void 0===e?void 0:e.run(G("main",this._character,"number"==typeof t.duration?t.duration:this._options.strokeFadeDuration)).then(e=>{var r;return null===(r=t.onComplete)||void 0===r||r.call(t,e),e})})}hideCharacter(t={}){return this._options.showCharacter=!1,this._withData(()=>{var e;return null===(e=this._renderState)||void 0===e?void 0:e.run(X("main",this._character,"number"==typeof t.duration?t.duration:this._options.strokeFadeDuration)).then(e=>{var r;return null===(r=t.onComplete)||void 0===r||r.call(t,e),e})})}animateCharacter(t={}){return this.cancelQuiz(),this._withData(()=>{var e;return null===(e=this._renderState)||void 0===e?void 0:e.run(Z("main",this._character,this._options.strokeFadeDuration,this._options.strokeAnimationSpeed,this._options.delayBetweenStrokes)).then(e=>{var r;return null===(r=t.onComplete)||void 0===r||r.call(t,e),e})})}animateStroke(t,e={}){return this.cancelQuiz(),this._withData(()=>{var r;return null===(r=this._renderState)||void 0===r?void 0:r.run(((t,e,r,i)=>{const s=e.strokes[r];return[new N("character."+t,r=>{const i=r.character[t],s={opacity:1,strokes:{}};for(let t=0;t<e.strokes.length;t++)s.strokes[t]={opacity:i.opacity*i.strokes[t].opacity};return s}),...J(t,s,i)]})("main",this._character,h(t,this._character.strokes.length),this._options.strokeAnimationSpeed)).then(t=>{var r;return null===(r=e.onComplete)||void 0===r||r.call(e,t),t})})}highlightStroke(t,e={}){return this._withData(()=>{var r,i;if(this._character&&this._renderState)return this._renderState.run(Y((r=this._character.strokes,i=t,r[h(i,r.length)]),_(this._options.highlightColor),this._options.strokeHighlightSpeed)).then(t=>{var r;return null===(r=e.onComplete)||void 0===r||r.call(e,t),t})})}async loopCharacterAnimation(){return this.cancelQuiz(),this._withData(()=>this._renderState.run(((t,e,r,i,s,o)=>{const n=Z(t,e,r,i,s);return n.push(new N.Delay(o)),n})("main",this._character,this._options.strokeFadeDuration,this._options.strokeAnimationSpeed,this._options.delayBetweenStrokes,this._options.delayBetweenLoops),{loop:!0}))}pauseAnimation(){return this._withData(()=>{var t;return null===(t=this._renderState)||void 0===t?void 0:t.pauseAll()})}resumeAnimation(){return this._withData(()=>{var t;return null===(t=this._renderState)||void 0===t?void 0:t.resumeAll()})}showOutline(t={}){return this._options.showOutline=!0,this._withData(()=>{var e;return null===(e=this._renderState)||void 0===e?void 0:e.run(G("outline",this._character,"number"==typeof t.duration?t.duration:this._options.strokeFadeDuration)).then(e=>{var r;return null===(r=t.onComplete)||void 0===r||r.call(t,e),e})})}hideOutline(t={}){return this._options.showOutline=!1,this._withData(()=>{var e;return null===(e=this._renderState)||void 0===e?void 0:e.run(X("outline",this._character,"number"==typeof t.duration?t.duration:this._options.strokeFadeDuration)).then(e=>{var r;return null===(r=t.onComplete)||void 0===r||r.call(t,e),e})})}updateDimensions({width:t,height:e,padding:r}){if(void 0!==t&&(this._options.width=t),void 0!==e&&(this._options.height=e),void 0!==r&&(this._options.padding=r),this.target.updateDimensions(this._options.width,this._options.height),this._character&&this._renderState&&this._hanziWriterRenderer&&this._positioner){this._hanziWriterRenderer.destroy();const t=this._initAndMountHanziWriterRenderer(this._character);this._renderState.overwriteOnStateChange(e=>t.render(e)),t.render(this._renderState.state),this._quiz&&this._quiz.setPositioner(this._positioner)}}updateColor(t,e,r={}){var i;let s=[];const o=_((()=>"radicalColor"!==t||e?e:this._options.strokeColor)());this._options[t]=e;const n=null!==(i=r.duration)&&void 0!==i?i:this._options.strokeFadeDuration;return s=s.concat(K(t,o,n)),"radicalColor"!==t||e||(s=s.concat(K(t,null,0))),this._withData(()=>{var t;return null===(t=this._renderState)||void 0===t?void 0:t.run(s).then(t=>{var e;return null===(e=r.onComplete)||void 0===e||e.call(r,t),t})})}quiz(t={}){return this._withData(async()=>{this._character&&this._renderState&&this._positioner&&(this.cancelQuiz(),this._quiz=new et(this._character,this._renderState,this._positioner),this._options={...this._options,...t},this._quiz.startQuiz(this._options))})}skipQuizStroke(){this._quiz&&this._quiz.nextStroke()}cancelQuiz(){this._quiz&&(this._quiz.cancel(),this._quiz=void 0)}setCharacter(t){return this.cancelQuiz(),this._char=t,this._hanziWriterRenderer&&this._hanziWriterRenderer.destroy(),this._renderState&&this._renderState.cancelAll(),this._hanziWriterRenderer=null,this._withDataPromise=this._loadingManager.loadCharData(t).then(e=>{if(!e||this._loadingManager.loadingFailed)return;this._character=function(t,e){const r=O(e);return new A(t,r)}(t,e),this._renderState=new v(this._character,this._options,t=>r.render(t));const r=this._initAndMountHanziWriterRenderer(this._character);r.render(this._renderState.state)}),this._withDataPromise}_initAndMountHanziWriterRenderer(t){const{width:e,height:r,padding:i}=this._options;this._positioner=new E({width:e,height:r,padding:i});const s=new this._renderer.HanziWriterRenderer(t,this._positioner);return s.mount(this.target),this._hanziWriterRenderer=s,s}async getCharacterData(){if(!this._char)throw new Error("setCharacter() must be called before calling getCharacterData()");return await this._withData(()=>this._character)}_assignOptions(t){const e={...vt,...t};return t.strokeAnimationDuration&&!t.strokeAnimationSpeed&&(e.strokeAnimationSpeed=500/t.strokeAnimationDuration),t.strokeHighlightDuration&&!t.strokeHighlightSpeed&&(e.strokeHighlightSpeed=500/e.strokeHighlightDuration),t.highlightCompleteColor||(e.highlightCompleteColor=e.highlightColor),this._fillWidthAndHeight(e)}_fillWidthAndHeight(t){const e={...t};if(e.width&&!e.height)e.height=e.width;else if(e.height&&!e.width)e.width=e.height;else if(!e.width&&!e.height){const{width:t,height:r}=this.target.getBoundingClientRect(),i=Math.min(t,r);e.width=i,e.height=i}return e}_withData(t){if(this._loadingManager.loadingFailed)throw Error("Failed to load character data. Call setCharacter and try again.");return this._withDataPromise?this._withDataPromise.then(()=>{if(!this._loadingManager.loadingFailed)return t()}):Promise.resolve().then(t)}_setupListeners(){this.target.addPointerStartListener(t=>{this._quiz&&(t.preventDefault(),this._quiz.startUserStroke(t.getPoint()))}),this.target.addPointerMoveListener(t=>{this._quiz&&(t.preventDefault(),this._quiz.continueUserStroke(t.getPoint()))}),this.target.addPointerEndListener(()=>{var t;null===(t=this._quiz)||void 0===t||t.endUserStroke()})}}return Ct._loadingManager=null,Ct._loadingOptions=null,Ct}();
+//# sourceMappingURL=hanzi-writer.min.js.map
+
+</script>
 <script>
   // ==============================
   // 20 台原創超跑（合金小汽車風格 SVG，車頭朝右）
@@ -4455,7 +4535,34 @@
   const EN_BADGES = { yes: '✅', no: '❌', q: '❓', run: '🚫🏃', eat: '🍖', going: '❓➡️', shrug: '🤷', cute: '💕', right: '👍' };
 
   // pic: { a: 動物, n: 幾隻, far: 遠處(those)/近處(these), badge }
+  const EN_PIC_BG = ['#fef9c3', '#e0f2fe', '#fce7f3', '#dcfce7', '#ede9fe', '#ffedd5'];
+  function enEmojiSVG(pic) {
+    const W = 360, H = 190;
+    const chars = [...pic.e.replace(/\uFE0F/g, '')].filter(c => !/[\u200D]/.test(c)).length || 1;
+    let hash = 0; for (const ch of (pic.e + (pic.t || ''))) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+    const bg = EN_PIC_BG[hash % EN_PIC_BG.length];
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" rx="18" fill="${bg}"/>`;
+    s += `<circle cx="40" cy="36" r="10" fill="#fff" opacity=".6"/><circle cx="322" cy="160" r="14" fill="#fff" opacity=".6"/>`;
+    const font = `font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"`;
+    if (pic.t) {
+      const isTime = /^\d{1,2}:\d{2}$/.test(pic.t);
+      if (isTime) {
+        s += `<rect x="70" y="34" width="220" height="122" rx="22" fill="#1e293b"/><rect x="82" y="46" width="196" height="98" rx="14" fill="#14532d"/>`;
+        s += `<text x="180" y="122" font-size="74" font-weight="900" fill="#86efac" text-anchor="middle" font-family="'Courier New',monospace">${pic.t}</text>`;
+        s += `<text x="44" y="176" font-size="40" ${font}>${pic.e}</text>`;
+      } else {
+        s += `<text x="180" y="96" font-size="80" text-anchor="middle" ${font}>${pic.e}</text>`;
+        s += `<text x="180" y="166" font-size="${pic.t.length > 6 ? 44 : 54}" font-weight="900" fill="#1e293b" text-anchor="middle" font-family="'Avenir Next','Segoe UI',Arial,sans-serif">${pic.t}</text>`;
+      }
+    } else {
+      const size = Math.min(130, Math.floor(300 / Math.max(1, chars) * 1.05));
+      s += `<text x="180" y="${95 + size * 0.36}" font-size="${size}" text-anchor="middle" ${font}>${pic.e}</text>`;
+    }
+    return s + '</svg>';
+  }
+
   function enPictureSVG(pic) {
+    if (pic.e) return enEmojiSVG(pic);
     const W = 360, H = 190;
     const n = pic.n || 1, far = !!pic.far;
     const size = far ? 62 : (n === 1 ? 150 : n === 2 ? 118 : 100);
@@ -4485,8 +4592,182 @@
   // ==============================
   // 英文跟讀：課本內容（Unit 6）
   // ==============================
-  const EN_UNITS = [{
-    id: 'u6',
+  // ==============================
+  // 英文課本內容（每一課：單字、Let's Learn、Listen & Talk）
+  // 單字：[英文, 中文, 圖示, 圖上的字(可省略)]
+  // 句子：[英文, 中文, 圖示, 圖上的字(可省略)]；對話 A/B 兩個人輪流說
+  // ==============================
+  function enMakeUnit(num, title, vocab, learn, talks) {
+    const id = 'u' + num;
+    const sections = [];
+    sections.push({
+      id: 'vocab', name: '📖 單字', items: vocab.map(([show, zh, e, t]) => {
+        const it = { show, zh, pic: { e, t } };
+        if (show.endsWith('(s)')) {
+          const base = show.slice(0, -3);
+          it.target = base;
+          it.say = `${base}. ${base}s.`;
+        } else if (show.includes(' / ')) {
+          const [a, b] = show.split(' / ');
+          it.target = a;
+          it.say = `${a}. ${b}.`;
+        }
+        return it;
+      })
+    });
+    sections.push({ id: 'learn', name: '💬 課文', items: learn.map(([show, zh, e, t]) => ({ show, zh, pic: { e, t } })) });
+    talks.forEach((g, k) => {
+      const letter = String.fromCharCode(65 + k);
+      sections.push({
+        id: letter, name: `🗣️ 對話 ${letter}`,
+        items: g.map(([show, zh, e, t], i) => ({ who: i % 2 ? 'B' : 'A', show, zh, pic: { e, t } }))
+      });
+    });
+    return { id, num, title: `Unit ${num} · ${title}`, sections };
+  }
+
+  const EN_UNITS_NEW = [
+    enMakeUnit(1, 'What Day Is It Today?', [
+      ['Monday', '星期一', '🗓️', 'Mon'], ['Tuesday', '星期二', '🗓️', 'Tue'], ['Wednesday', '星期三', '🗓️', 'Wed'],
+      ['Thursday', '星期四', '🗓️', 'Thu'], ['Friday', '星期五', '🗓️', 'Fri'], ['Saturday', '星期六', '🗓️', 'Sat'], ['Sunday', '星期天', '🗓️', 'Sun']
+    ], [
+      ['What day is it today?', '今天星期幾？', '🗓️❓'],
+      ["It's Sunday.", '今天星期天。', '🗓️', 'Sunday']
+    ], [
+      [['What day is it today?', '今天星期幾？', '🗓️❓'], ["It's Thursday.", '今天星期四。', '🗓️', 'Thursday'],
+       ['Is the mall open today?', '購物中心今天有開嗎？', '🏬❓'], ['Yes, it is.', '有，有開。', '🏬✅'], ['Great!', '太好了！', '🎉']],
+      [['Is it Thursday?', '今天是星期四嗎？', '🗓️❓', 'Thursday'], ['Yes, it is.', '是的。', '✅'],
+       ['Is today your birthday?', '今天是你的生日嗎？', '🎂❓'], ["No, it isn't. It's on Friday.", '不是，是在星期五。', '🎂', 'Friday']],
+      [['Where are you going?', '你要去哪裡？', '🚶❓'], ["I'm going to the post office.", '我要去郵局。', '🏤✉️'],
+       ["It's Sunday. The post office is not open.", '今天星期天，郵局沒開。', '🏤🚫'], ["Oh, that's too bad.", '喔，真可惜。', '😢']],
+      [['What day is it today?', '今天星期幾？', '🗓️❓'], ["It's Saturday.", '今天星期六。', '🗓️', 'Saturday'], ['Thank you.', '謝謝你。', '🙏']]
+    ]),
+
+    enMakeUnit(2, "How's the Weather Today?", [
+      ['sunny', '晴朗的', '☀️'], ['windy', '颳風的', '🌬️'], ['cloudy', '多雲的', '☁️'], ['rainy', '下雨的', '🌧️'],
+      ['hot', '熱的', '🥵'], ['cold', '冷的', '🥶'], ['warm', '溫暖的', '🌤️'], ['cool', '涼爽的', '🍃']
+    ], [
+      ['Ben, where are you?', '班，你在哪裡？', '📞❓'], ["I'm at school.", '我在學校。', '🏫'],
+      ["How's the weather today?", '今天天氣怎麼樣？', '🌦️❓'], ["It's sunny.", '是晴天。', '☀️']
+    ], [
+      [["How's the weather today?", '今天天氣怎麼樣？', '🌦️❓'], ["It's cold. Put on your jacket, please.", '很冷，請穿上你的外套。', '🥶🧥']],
+      [["How's the weather today?", '今天天氣怎麼樣？', '🌦️❓'], ["It's windy. Close the window, please.", '風很大，請關上窗戶。', '🌬️🪟']],
+      [['Time for school!', '上學時間到了！', '🏫⏰'], ["How's the weather today?", '今天天氣怎麼樣？', '🌦️❓'], ["It's sunny.", '是晴天。', '☀️'],
+       ["Where's my cap?", '我的帽子在哪裡？', '🧢❓'], ["It's in the living room.", '在客廳裡。', '🛋️🧢']],
+      [['Is it cold today?', '今天冷嗎？', '🥶❓'], ["No, it isn't. It's warm. Take off your jacket, please.", '不冷，很溫暖。請脫掉你的外套。', '🌤️🧥']]
+    ]),
+
+    enMakeUnit(3, "You're Beautiful.", [
+      ['late', '遲到的', '⏰😱'], ['early', '早的', '🌅'], ['smart', '聰明的', '🧠💯'], ['stupid', '笨的', '🤪'],
+      ['fast', '快的', '🚤💨'], ['slow', '慢的', '🐢'], ['beautiful', '美麗的', '👸✨'], ['ugly', '醜的', '👹']
+    ], [
+      ["You're beautiful.", '你很美。', '👸✨'], ['Thank you!', '謝謝你！', '🙏'],
+      ["You're slow. Hurry up!", '你很慢，快一點！', '🐢💨'], ["No, I can't.", '不行，我沒辦法。', '😫']
+    ], [
+      [["You're late!", '你遲到了！', '⏰😱'], ["I'm sorry!", '對不起！', '🙇'], ["That's all right.", '沒關係。', '👌']],
+      [["We're smart!", '我們很聰明！', '🧠'], ["No, you're stupid.", '不，你們很笨。', '🤪']],
+      [["You're slow. Hurry up!", '你很慢，快一點！', '🐢💨'], ["No, I can't.", '不行，我沒辦法。', '😫'], ['Yes, you can.', '可以的，你辦得到。', '💪']],
+      [["They're beautiful. We're ugly.", '她們很美，我們很醜。', '👸👹'], ["No, we aren't. We're beautiful, too.", '不，我們不醜，我們也很美。', '✨😊']],
+      [['Are you ready?', '你準備好了嗎？', '🏁❓'], ['Yes!', '好了！', '✅'], ["Wow! You're fast.", '哇！你好快。', '🚀'], ['Yes, I am.', '對，我很快。', '😎']]
+    ]),
+
+    enMakeUnit(4, 'Are They Old?', [
+      ['wrong', '錯的', '❌'], ['right', '對的', '✅'], ['old', '老的', '👵'], ['young', '年輕的', '🧒'],
+      ['cute', '可愛的', '🐱💕'], ['hungry', '餓的', '🍽️😋'], ['full', '飽的', '😌🍔'], ['new', '新的', '🎁✨']
+    ], [
+      ['Are they old?', '他們老了嗎？', '👴👵❓'], ['Yes, they are.', '是的，他們老了。', '👴👵'],
+      ['Shhh! Be quiet! They want to sleep.', '噓！安靜！他們想睡覺。', '🤫😴'], ['Are you hungry?', '你們餓了嗎？', '🌭❓'], ["No, we aren't.", '不，我們不餓。', '🙅']
+    ], [
+      [['Are they wrong?', '他們錯了嗎？', '❌❓'], ["No, they're right. We're wrong!", '不，他們是對的，我們錯了！', '✅❌']],
+      [['Are they old?', '他們老了嗎？', '👴👵❓'], ['Yes, they are.', '是的，他們老了。', '👴👵'], ['Shhh! Be quiet! They want to sleep.', '噓！安靜！他們想睡覺。', '🤫😴']],
+      [['Are you hungry?', '你們餓了嗎？', '🌭❓'], ["No, we're full. Thanks!", '不，我們吃飽了，謝謝！', '😌']],
+      [['Are they new students?', '他們是新同學嗎？', '🧑‍🎓❓'], ["Yes, they are. They're my new students.", '是的，他們是我的新學生。', '🧑‍🏫'], ["They're cute!", '他們好可愛！', '💕']],
+      [['How old are they?', '他們幾歲？', '🎂❓'], ["They're seventeen.", '他們十七歲。', '🎂', '17'], ["They're young!", '他們好年輕！', '🧑'], ['Yes, they are.', '對呀。', '😊']]
+    ]),
+
+    enMakeUnit(5, 'Those Are Mangos.', [
+      ['apple(s)', '蘋果', '🍎🍎'], ['banana(s)', '香蕉', '🍌🍌'], ['grape(s)', '葡萄', '🍇🍇'], ['strawberry / strawberries', '草莓', '🍓🍓'],
+      ['guava(s)', '芭樂', '🍐🍐'], ['mango(s)', '芒果', '🥭🥭'], ['orange(s)', '柳橙', '🍊🍊']
+    ], [
+      ['These are grapes.', '這些是葡萄。', '👇🍇'], ['Those are mangos.', '那些是芒果。', '👉🥭'],
+      ['Those are his oranges.', '那些是他的柳橙。', '👦🍊'], ['These are her apples.', '這些是她的蘋果。', '👧🍎']
+    ], [
+      [['Look! These are apples.', '看！這些是蘋果。', '👀🍎'], ['I want to eat an apple.', '我想吃一顆蘋果。', '😋🍎'], ['Sure!', '好啊！', '👍']],
+      [['May I help you?', '需要幫忙嗎？', '🙋'], ['Yes, I want those strawberries, please.', '是的，我要那些草莓，謝謝。', '👉🍓'],
+       ['Sure. These are your strawberries.', '好的，這些是你的草莓。', '🍓🛍️'], ['Great! Thanks!', '太好了！謝謝！', '🎉']],
+      [['Those mangos are big!', '那些芒果好大！', '🥭🥭'], ['Yes. These are my mangos.', '對，這些是我的芒果。', '🥭😊'],
+       ['Are they yummy?', '好吃嗎？', '😋❓'], ["No, they aren't.", '不，不好吃。', '😖']],
+      [['May I have those bananas?', '我可以拿那些香蕉嗎？', '🍌❓'], ["No, you may not. Those aren't your bananas.", '不行，那些不是你的香蕉。', '🙅🍌'], ["You're right.", '你說得對。', '👍']]
+    ]),
+
+    enMakeUnit(7, 'What Time Is It?', [
+      ['two oh five', '兩點零五分', '⏰', '2:05'], ['three ten', '三點十分', '⏰', '3:10'], ['four fifteen', '四點十五分', '⏰', '4:15'],
+      ['five twenty', '五點二十分', '⏰', '5:20'], ['six twenty-five', '六點二十五分', '⏰', '6:25'], ['seven thirty', '七點三十分', '⏰', '7:30'],
+      ['eight thirty-five', '八點三十五分', '⏰', '8:35'], ['nine forty', '九點四十分', '⏰', '9:40'], ['ten forty-five', '十點四十五分', '⏰', '10:45'],
+      ['eleven fifty', '十一點五十分', '⏰', '11:50'], ['twelve fifty-five', '十二點五十五分', '⏰', '12:55'], ["one o'clock", '一點整', '⏰', '1:00']
+    ], [
+      ['Excuse me. What time is it?', '不好意思，現在幾點？', '⏰❓'], ["It's six thirty.", '六點半。', '⏰', '6:30']
+    ], [
+      [['What time is it?', '現在幾點？', '⏰❓'], ["It's two o'clock.", '兩點整。', '⏰', '2:00'], ["Oh, no! I'm late.", '喔不！我遲到了。', '😱']],
+      [['What time is it?', '現在幾點？', '⏰❓'], ["It's seven ten.", '七點十分。', '⏰', '7:10'], ["Time for school. Let's go!", '上學時間到了，走吧！', '🏫🎒'],
+       ["Wait, I'm not ready yet!", '等一下，我還沒準備好！', '✋'], ['Hurry up!', '快一點！', '💨']],
+      [['Excuse me. What time is it?', '不好意思，現在幾點？', '⏰❓'], ["It's twelve twenty.", '十二點二十分。', '⏰', '12:20'], ["I'm hungry.", '我餓了。', '😋'],
+       ["It's time for lunch. Let's eat.", '午餐時間到了，我們吃飯吧。', '🍱'], ['Great!', '太好了！', '🎉']],
+      [["May I go now? It's late and I want to sleep.", '我可以走了嗎？很晚了，我想睡覺。', '😴'], ['What time is it?', '現在幾點？', '⏰❓'],
+       ["It's ten forty-five.", '十點四十五分。', '⏰', '10:45'], ['OK. Good night.', '好，晚安。', '🌙']]
+    ]),
+
+    enMakeUnit(8, 'Do You Like Vegetables?', [
+      ['chicken', '雞肉', '🍗'], ['meat', '肉', '🥩'], ['rice', '米飯', '🍚'], ['noodles', '麵', '🍜'],
+      ['soup', '湯', '🍲'], ['vegetables', '蔬菜', '🥦🥕'], ['fruit', '水果', '🍉🍇']
+    ], [
+      ['Do you like soup?', '你喜歡喝湯嗎？', '🍲❓'], ["No, I don't.", '不，我不喜歡。', '🙅'],
+      ['Does Lucky want rice?', 'Lucky 想吃飯嗎？', '🐶🍚❓'], ["No, he doesn't. He wants meat.", '不，牠不想，牠想吃肉。', '🐶🥩'],
+      ['Do you like vegetables?', '你喜歡蔬菜嗎？', '🥦❓'], ['Yes, I do.', '是的，我喜歡。', '😋']
+    ], [
+      [['Do you like chicken?', '你喜歡雞肉嗎？', '🍗❓'], ['Yes, I do. May I eat your chicken?', '喜歡。我可以吃你的雞肉嗎？', '🍗😋'],
+       ['Sure! Here it is.', '好啊！給你。', '🤲'], ["Thanks! It's yummy.", '謝謝！好好吃。', '😋']],
+      [['Does she like animals?', '她喜歡動物嗎？', '🐰❓'], ["No, she doesn't.", '不，她不喜歡。', '🙅‍♀️'],
+       ["Oh, that's too bad. Look at the rabbits. They're so cute.", '喔，真可惜。你看那些兔子，好可愛。', '🐰💕']],
+      [["Where's my rice? I'm hungry.", '我的飯在哪裡？我餓了。', '🍚❓'], ["It's over there.", '在那邊。', '👉🍚'],
+       ['Do you like rice?', '你喜歡吃飯嗎？', '🍚❓'], ["No, I don't. I like noodles.", '不，我喜歡吃麵。', '🍜']],
+      [['I have guavas and grapes. What does he have?', '我有芭樂和葡萄。他有什麼？', '🍐🍇'], ['He has bananas and strawberries.', '他有香蕉和草莓。', '🍌🍓']]
+    ]),
+
+    enMakeUnit(9, 'She Was Short.', [
+      ['tall', '高的', '🦒'], ['short', '矮的', '🐭'], ['fat', '胖的', '🐷'], ['thin', '瘦的', '🦩'],
+      ['strong', '強壯的', '💪'], ['weak', '虛弱的', '😩']
+    ], [
+      ['Hi, Grandma!', '嗨，奶奶！', '👵👋'], ['Is she Amy?', '她是艾美嗎？', '👧❓'], ['Yes, she is.', '是的，她是。', '👧✅'],
+      ["She was short. Now she's tall.", '她以前很矮，現在長高了。', '👧📏'], ["You're right!", '你說得對！', '👍']
+    ], [
+      [['Is she Amy?', '她是艾美嗎？', '👧❓'], ["Yes, she is. She was short. Now she's tall.", '是的，她以前很矮，現在很高。', '👧📏'],
+       ["You're right! Come here, my dear!", '你說得對！過來吧，親愛的！', '🤗']],
+      [['Put on your blue pants.', '穿上你的藍色褲子。', '👖'], ["Oh, I can't! I was thin. Now I'm fat.", '喔，我穿不下！我以前很瘦，現在變胖了。', '😅']],
+      [["How's Sam?", '山姆還好嗎？', '🤒❓'], ["He wasn't good. Now he's fine.", '他之前不太好，現在沒事了。', '😊'], ['Okay. Good!', '好，太好了！', '👍']],
+      [["Look! Lucky can play and jump. He was weak. Now he's strong.", '看！Lucky 會玩也會跳。牠以前很虛弱，現在很強壯。', '🐶💪']],
+      [["They were at the bookstore. Now they're at the playground.", '他們剛才在書店，現在在遊樂場。', '📚🛝']],
+      [["His study room was very small. Now it's very big.", '他的書房以前很小，現在很大。', '🏠📚']]
+    ]),
+
+    enMakeUnit(10, 'Were They Happy?', [
+      ['happy', '開心的', '😄'], ['sad', '難過的', '😢'], ['angry', '生氣的', '😠'], ['tired', '累的', '😫'],
+      ['bored', '無聊的', '😑'], ['sleepy', '想睡的', '😪'], ['scared', '害怕的', '😱']
+    ], [
+      ['Were you scared?', '你們剛才害怕嗎？', '🎢❓'], ["No, we weren't.", '不，我們不害怕。', '😎'],
+      ['Were they happy?', '他們剛才開心嗎？', '😄❓'], ["Yes, they were. Now they're tired.", '是的，很開心。現在他們累了。', '😫']
+    ], [
+      [['Were they happy?', '他們剛才開心嗎？', '😄❓'], ["Yes, they were. Now they're sad.", '是的，很開心。現在他們很難過。', '😢']],
+      [['Was she angry?', '她剛才生氣了嗎？', '😠❓'], ["No, she wasn't. She was tired.", '不，她沒有生氣，她是累了。', '😫']],
+      [['Were you bored?', '你剛才覺得無聊嗎？', '😑❓'], ['Yes, I was. I was bored and sleepy.', '是的，我又無聊又想睡。', '😪']],
+      [['Was he at the zoo?', '他剛才在動物園嗎？', '🦁❓'], ["I don't know.", '我不知道。', '🤷']],
+      [['Were you at home?', '你剛才在家嗎？', '🏠❓'], ["No, I wasn't. I was at the library.", '不，我在圖書館。', '📚'],
+       ['Where are you now?', '你現在在哪裡？', '📍❓'], ["I'm at the mall.", '我在購物中心。', '🏬']]
+    ])
+  ];
+
+  const EN_UNIT6 = {
+    id: 'u6', num: 6,
     title: 'Unit 6 · Are These Horses?',
     sections: [
       { id: 'vocab', name: '📖 單字', items: [
@@ -4527,7 +4808,8 @@
         { who: 'B', pic: { a: 'bear', n: 3, badge: 'right' }, show: "You're right!", zh: '你說得對！' }
       ] }
     ]
-  }];
+  };
+  const EN_UNITS = [...EN_UNITS_NEW, EN_UNIT6].sort((x, y) => x.num - y.num);
 
   // ==============================
   // 英文跟讀：一頁一題的流程
@@ -4731,10 +5013,10 @@
 
   // ---------- 題型與「一回 10 題」 ----------
   const EN_TYPES = [
-    { id: 'all', name: '📚 整課 25 題', note: '單字＋課文＋對話', secs: null },
-    { id: 'vocab', name: '📖 單字', note: '7 個動物單字', secs: ['vocab'] },
-    { id: 'learn', name: '💬 課文', note: 'Let\'s Learn 4 句', secs: ['learn'] },
-    { id: 'talk', name: '🗣️ 對話', note: 'Listen & Talk A–D', secs: ['A', 'B', 'C', 'D'] },
+    { id: 'all', name: '📚 整課', note: '單字＋課文＋對話', secs: null },
+    { id: 'vocab', name: '📖 單字', note: '單字', secs: ['vocab'] },
+    { id: 'learn', name: '💬 課文', note: 'Let\'s Learn', secs: ['learn'] },
+    { id: 'talk', name: '🗣️ 對話', note: 'Listen & Talk', secs: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] },
   ];
   const EN_ROUND_N = 10;
   en.type = 'all'; en.round = []; en.rdone = []; en.rpos = 0; en.offsets = {};
@@ -4753,7 +5035,10 @@
   }
 
   function enSaveRound() {
-    try { localStorage.setItem('enRound2', JSON.stringify({ type: en.type, round: en.round, rdone: en.rdone, offsets: en.offsets })); } catch (e) {}
+    try {
+      localStorage.setItem('enRound2', JSON.stringify({ unit: enUnit().id, type: en.type, round: en.round, rdone: en.rdone, offsets: en.offsets }));
+      localStorage.setItem('enUnit', enUnit().id);
+    } catch (e) {}
   }
 
   function enNewRound(typeId) {
@@ -4778,7 +5063,8 @@
     EN_TYPES.forEach(t => {
       const b = document.createElement('button');
       b.className = `en-type ${t.id === en.type ? 'active' : ''}`;
-      b.innerHTML = `${t.name}<small>${t.note}</small>`;
+      const n = enPool(t.id).length;
+      b.innerHTML = `${t.name} ${n} 題<small>${t.note}</small>`;
       b.addEventListener('click', () => {
         if (t.id === en.type) return;
         enStopMic(); enStopAudio();
@@ -5090,13 +5376,45 @@
   document.getElementById('enGameBtn').addEventListener('click', enStartGame);
   document.getElementById('enPlayBtn').addEventListener('click', enStartGame);
 
+  // ---------- 選課 ----------
+  function enFillUnits() {
+    const sel = document.getElementById('enUnitSel');
+    sel.innerHTML = '';
+    EN_UNITS.forEach((u, i) => {
+      const o = document.createElement('option');
+      o.value = i;
+      o.textContent = u.title;
+      if (i === en.unit) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+  document.getElementById('enUnitSel').addEventListener('change', (e) => {
+    enStopMic(); enStopAudio();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    en.unit = Number(e.target.value);
+    enBuildOrder();
+    enNewRound('all');
+    document.getElementById('enUnitSel').blur();
+  });
+
+  (function () {
+    // 上次練到哪一課（沒有紀錄就從 Unit 1 開始；舊版的進度是 Unit 6）
+    let uid = null;
+    try { uid = localStorage.getItem('enUnit'); } catch (e) {}
+    let d0 = null;
+    try { d0 = JSON.parse(localStorage.getItem('enRound2') || 'null'); } catch (e) {}
+    if (!uid && d0) uid = d0.unit || 'u6';
+    const ui = EN_UNITS.findIndex(u => u.id === uid);
+    en.unit = ui === -1 ? 0 : ui;
+  })();
   enBuildOrder();
+  enFillUnits();
   (function () {
     // 接著上次的那一回
     let ok = false;
     try {
       const d = JSON.parse(localStorage.getItem('enRound2') || 'null');
-      if (d && EN_TYPES.some(t => t.id === d.type) && Array.isArray(d.round) && d.round.length &&
+      if (d && (d.unit || 'u6') === enUnit().id && EN_TYPES.some(t => t.id === d.type) && Array.isArray(d.round) && d.round.length &&
           d.round.every(k => Number.isInteger(k) && k >= 0 && k < en.order.length) && Array.isArray(d.rdone)) {
         en.type = d.type; en.round = d.round; en.rdone = d.round.map((_, i) => !!d.rdone[i]); en.offsets = d.offsets || {};
         ok = true;
@@ -5443,6 +5761,148 @@
     document.getElementById('whackExit').addEventListener('click', closeWhackGame);
     document.getElementById('whackBack').addEventListener('click', closeWhackGame);
   })();
+
+  // 筆順資料：Make Me a Hanzi（Arphic Public License）經 hanzi-writer-data
+  const NAME_DATA = {"劉":{"strokes":["M 222 686 Q 258 710 281 726 Q 336 771 357 778 Q 375 787 366 801 Q 354 814 333 827 Q 314 839 302 836 Q 292 835 295 824 Q 298 800 215 703 C 196 680 197 669 222 686 Z","M 337 631 Q 240 556 232 558 Q 226 561 225 575 Q 219 659 222 686 C 223 697 223 697 215 703 Q 193 721 178 724 Q 168 725 164 721 Q 157 715 166 706 Q 196 664 191 566 Q 191 542 181 527 Q 174 511 181 494 Q 191 470 206 463 Q 215 459 223 473 Q 251 515 346 617 C 366 639 361 649 337 631 Z","M 346 617 Q 353 605 365 601 Q 375 598 383 610 Q 387 620 383 637 Q 379 652 362 663 Q 337 684 326 689 Q 319 692 316 683 Q 313 677 337 631 L 346 617 Z","M 491 734 Q 531 747 565 755 Q 575 756 578 753 Q 585 744 582 719 Q 578 649 563 617 Q 550 593 530 596 Q 509 602 491 609 Q 472 615 486 597 Q 520 563 537 537 Q 550 522 563 535 Q 611 571 627 705 Q 631 739 643 756 Q 652 766 647 774 Q 640 781 600 797 Q 584 803 570 792 Q 524 762 413 746 Q 400 745 398 738 Q 397 732 416 724 Q 435 714 449 720 Q 456 724 467 726 L 491 734 Z","M 467 726 Q 476 675 385 561 Q 381 557 381 553 Q 381 550 385 550 Q 440 568 497 674 Q 506 690 511 698 Q 515 705 510 714 Q 500 727 491 734 C 468 754 464 756 467 726 Z","M 419 501 Q 426 510 425 516 Q 422 526 401 534 Q 377 543 367 541 Q 360 540 358 528 Q 328 423 84 246 Q 66 234 89 237 Q 176 241 331 402 Q 355 432 403 484 L 419 501 Z","M 403 484 Q 470 453 553 403 Q 568 393 579 393 Q 585 394 588 402 Q 594 414 577 440 Q 556 476 419 501 C 390 506 376 497 403 484 Z","M 397 346 Q 496 376 497 377 Q 504 384 499 391 Q 492 400 469 404 Q 448 407 373 378 Q 340 369 304 363 Q 276 356 298 344 Q 317 334 359 336 L 397 346 Z","M 418 254 Q 448 264 480 272 Q 516 284 521 289 Q 528 296 523 303 Q 516 312 493 316 Q 463 319 421 296 L 368 275 Q 362 274 360 273 Q 311 257 252 247 Q 224 240 245 228 Q 275 212 341 232 Q 354 236 369 239 L 418 254 Z","M 410 107 Q 414 189 418 254 L 421 296 Q 421 332 398 345 L 397 346 C 373 364 350 365 359 336 Q 368 309 368 275 L 369 239 Q 369 190 369 95 C 369 65 409 77 410 107 Z","M 247 152 Q 263 134 282 113 Q 292 103 305 103 Q 312 103 317 113 Q 321 123 316 147 Q 310 168 245 189 Q 233 192 228 191 Q 224 188 224 178 Q 227 169 247 152 Z","M 489 223 Q 477 198 450 158 Q 446 152 451 147 Q 457 146 463 151 Q 518 194 546 212 Q 559 216 555 225 Q 551 237 534 249 Q 518 262 501 262 Q 491 261 492 246 Q 495 236 489 223 Z","M 369 95 Q 308 80 243 63 Q 221 56 184 58 Q 171 57 169 47 Q 166 34 175 26 Q 197 10 229 -11 Q 239 -15 251 -6 Q 299 25 511 105 Q 542 117 564 132 Q 577 139 578 148 Q 574 154 561 151 Q 491 129 410 107 L 369 95 Z","M 644 567 Q 674 503 652 328 Q 645 295 672 262 Q 682 252 690 262 Q 705 286 707 359 Q 707 506 712 539 Q 718 560 699 571 Q 659 593 648 587 Q 641 580 644 567 Z","M 812 695 Q 818 659 820 110 Q 819 88 807 78 Q 801 72 727 81 Q 691 91 695 80 Q 696 73 719 59 Q 786 13 805 -16 Q 827 -49 843 -49 Q 858 -50 871 -13 Q 887 35 883 110 Q 864 347 869 585 Q 872 676 885 723 Q 901 754 844 778 Q 810 796 789 789 Q 770 782 788 758 Q 810 730 812 695 Z"],"medians":[[[354,792],[320,795],[278,748],[229,708],[227,693]],[[173,715],[201,683],[209,557],[219,526],[239,534],[301,585],[329,615],[327,620]],[[324,681],[359,638],[369,616]],[[404,737],[441,734],[590,775],[609,760],[602,677],[590,624],[572,587],[553,568],[495,600]],[[475,722],[489,704],[469,655],[422,588],[386,556]],[[413,514],[384,508],[309,408],[234,337],[171,287],[93,245]],[[411,485],[429,488],[505,458],[547,436],[575,406]],[[299,354],[349,352],[459,385],[493,385]],[[247,238],[272,235],[311,241],[453,288],[513,297]],[[367,331],[390,317],[394,302],[391,132],[374,104]],[[231,183],[287,144],[302,119]],[[503,250],[518,225],[456,153]],[[183,44],[236,26],[495,113],[572,146]],[[653,579],[683,546],[685,415],[677,311],[681,268]],[[796,773],[814,765],[846,732],[842,423],[850,83],[830,33],[702,80]]],"radStrokes":[13,14]},"禹":{"strokes":["M 484 728 Q 560 761 615 769 Q 633 769 636 777 Q 640 787 629 800 Q 565 848 534 844 Q 527 840 525 829 Q 519 783 293 692 Q 287 683 294 680 Q 297 680 446 716 L 484 728 Z","M 306 586 Q 293 590 272 591 Q 259 592 257 587 Q 251 580 261 565 Q 289 522 314 446 Q 320 424 335 410 Q 354 391 358 406 Q 359 416 359 429 L 354 458 Q 336 531 331 555 C 325 581 325 581 306 586 Z","M 681 509 Q 708 569 734 588 Q 752 607 737 625 Q 668 682 605 654 Q 559 636 515 624 L 469 613 Q 390 597 306 586 C 276 582 301 550 331 555 Q 343 556 358 561 Q 412 573 469 584 L 515 594 Q 626 622 640 609 Q 649 600 631 523 C 624 494 668 482 681 509 Z","M 513 460 Q 583 475 682 487 Q 692 488 692 497 Q 692 501 681 509 C 658 528 658 529 631 523 Q 627 523 513 492 L 470 481 Q 407 468 354 458 C 325 452 329 430 359 429 Q 368 428 380 430 Q 416 440 470 451 L 513 460 Z","M 208 325 Q 187 341 168 346 Q 162 349 158 342 Q 154 336 158 324 Q 195 254 176 73 Q 172 51 181 32 Q 191 13 208 1 Q 221 -9 224 2 Q 231 6 233 27 Q 237 46 232 116 Q 225 237 229 281 C 231 309 231 309 208 325 Z","M 511 342 Q 610 355 733 360 Q 755 359 765 347 Q 774 338 769 323 Q 759 104 743 74 Q 736 59 720 63 Q 684 67 645 72 Q 614 73 638 55 Q 716 3 750 -37 Q 763 -53 778 -42 Q 797 -23 809 8 Q 822 39 828 221 Q 829 288 851 321 Q 867 343 861 352 Q 852 367 797 403 Q 776 419 759 412 Q 728 400 669 391 Q 579 384 511 374 L 469 368 Q 375 358 327 345 Q 260 332 208 325 C 178 321 199 276 229 281 Q 242 280 257 285 Q 362 322 468 336 L 511 342 Z","M 510 218 Q 510 282 511 342 L 511 374 Q 512 419 513 460 L 513 492 Q 513 546 515 594 L 515 624 Q 515 639 518 677 Q 525 702 484 728 C 460 745 434 744 446 716 Q 467 673 469 613 L 469 584 Q 469 547 470 481 L 470 451 Q 469 414 469 368 L 468 336 Q 468 279 468 207 C 468 177 510 188 510 218 Z","M 588 239 Q 549 229 510 218 L 468 207 Q 410 194 350 179 Q 332 175 304 176 Q 291 175 289 166 Q 286 153 295 145 Q 316 129 347 110 Q 357 106 368 114 Q 404 139 444 155 Q 505 177 565 203 Q 584 210 600 221 C 625 237 617 246 588 239 Z","M 600 221 Q 637 152 650 147 Q 659 146 666 153 Q 673 163 674 187 Q 675 223 592 284 Q 582 291 576 290 Q 572 289 570 279 Q 569 270 588 239 L 600 221 Z"],"medians":[[[625,783],[557,798],[483,753],[378,712],[340,700],[333,703],[325,694],[306,697],[294,686]],[[267,580],[287,567],[305,544],[347,411]],[[314,584],[338,573],[642,637],[663,631],[687,604],[665,544],[641,533]],[[362,452],[373,445],[396,449],[630,501],[683,496]],[[166,336],[189,312],[202,276],[205,55],[216,4]],[[215,322],[246,307],[423,347],[627,372],[774,381],[801,357],[812,337],[799,282],[788,104],[776,49],[761,23],[749,24],[637,65]],[[454,712],[481,700],[491,670],[490,242],[473,215]],[[303,162],[354,145],[572,222],[592,222]],[[578,282],[647,193],[653,157]]],"radStrokes":[4,5,6,7,8]},"碩":{"strokes":["M 296 662 Q 449 710 453 713 Q 460 720 456 729 Q 449 739 419 744 Q 397 747 295 708 Q 190 683 186 681 Q 152 672 178 658 Q 205 646 252 649 L 296 662 Z","M 249 448 Q 279 506 319 595 Q 334 631 335 633 Q 329 654 296 662 C 268 671 245 678 252 649 Q 270 600 219 489 Q 212 476 206 462 L 188 427 Q 140 346 36 227 Q 29 221 39 220 Q 111 247 203 374 L 249 448 Z","M 206 462 Q 202 463 195 465 Q 185 468 181 464 Q 175 458 182 444 Q 185 437 188 427 L 203 374 Q 213 332 220 279 Q 221 248 238 227 Q 253 206 258 221 Q 265 237 262 270 L 258 303 Q 245 387 243 419 L 206 462 Z","M 397 328 Q 413 406 435 431 Q 456 455 434 468 Q 415 478 390 493 Q 375 502 323 474 Q 265 453 249 448 C 216 437 214 412 243 419 Q 249 420 257 423 Q 297 435 333 444 Q 357 451 363 441 Q 370 434 350 332 C 344 303 391 299 397 328 Z","M 262 270 Q 269 270 280 272 Q 320 284 410 297 Q 420 298 421 308 Q 421 315 397 328 L 350 332 Q 346 332 343 330 Q 295 314 258 303 C 229 294 232 269 262 270 Z","M 645 722 Q 870 765 878 771 Q 888 778 883 788 Q 876 800 846 808 Q 813 815 731 788 Q 614 761 519 753 Q 482 749 508 730 Q 547 703 607 716 L 645 722 Z","M 596 592 Q 614 611 626 625 Q 639 640 651 654 Q 663 670 679 684 Q 692 696 681 707 Q 668 717 645 722 C 616 729 599 733 607 716 Q 607 715 610 710 Q 619 692 580 606 Q 577 599 573 589 C 562 561 575 570 596 592 Z","M 548 586 Q 541 593 528 597 Q 519 601 509 597 Q 503 593 508 582 Q 509 575 513 568 Q 534 522 523 357 Q 510 270 520 252 Q 526 240 535 229 Q 545 217 554 228 Q 561 238 563 250 L 566 280 Q 566 290 567 354 L 567 379 Q 567 424 567 455 L 568 479 Q 568 518 571 558 C 572 569 572 569 548 586 Z","M 783 271 Q 784 262 791 253 Q 804 225 814 226 Q 827 227 842 259 Q 857 284 855 304 Q 843 380 843 501 Q 842 535 861 565 Q 871 581 863 590 Q 836 614 791 633 Q 776 639 753 630 Q 705 612 596 592 L 573 589 Q 560 589 548 586 C 518 582 542 550 571 558 Q 602 568 740 590 Q 764 594 771 582 Q 786 564 787 503 Q 791 341 785 301 L 783 271 Z","M 567 455 Q 571 454 580 455 Q 665 470 728 479 Q 749 482 741 493 Q 731 506 709 510 Q 688 513 568 479 C 539 471 537 458 567 455 Z","M 567 354 Q 571 354 577 354 Q 668 367 735 375 Q 756 378 749 389 Q 739 402 717 407 Q 696 411 567 379 C 538 372 537 354 567 354 Z","M 563 250 Q 564 250 568 250 Q 691 265 783 271 C 813 273 812 288 785 301 Q 781 304 774 305 Q 758 308 566 280 C 536 276 533 249 563 250 Z","M 582 211 Q 564 138 378 12 Q 356 -1 383 0 Q 462 0 599 125 Q 633 158 650 171 Q 660 181 659 191 Q 658 204 633 214 Q 606 227 594 224 Q 587 223 582 211 Z","M 738 156 Q 789 101 848 22 Q 861 1 876 -5 Q 885 -6 893 2 Q 906 14 898 58 Q 891 112 742 187 Q 735 193 731 181 Q 730 168 738 156 Z"],"medians":[[[179,670],[253,673],[395,718],[424,724],[448,721]],[[261,646],[292,618],[272,552],[227,453],[159,346],[96,273],[42,226]],[[189,457],[219,410],[248,225]],[[246,428],[257,437],[317,458],[358,468],[381,465],[400,445],[398,434],[378,353],[359,344]],[[266,276],[280,291],[356,311],[411,307]],[[511,743],[532,736],[581,735],[656,746],[822,784],[872,782]],[[614,716],[642,690],[594,606],[578,592]],[[516,589],[536,568],[547,535],[540,287],[545,234]],[[555,584],[588,576],[776,611],[817,577],[814,468],[820,298],[814,237]],[[574,461],[583,471],[673,489],[712,493],[733,488]],[[572,360],[584,370],[647,382],[709,390],[740,385]],[[566,257],[582,270],[592,267],[653,278],[766,288],[776,279]],[[642,189],[611,185],[573,137],[513,83],[449,37],[388,9]],[[741,176],[851,75],[870,44],[878,10]]],"radStrokes":[0,1,2,3,4]}};
+  // ==============================
+  // 寫名字：劉禹碩（筆順資料來自 Hanzi Writer / Make Me a Hanzi）
+  // ==============================
+  const NAME_CHARS = ['劉', '禹', '碩'];
+  const nm = { idx: 0, mode: 'trace', writer: null, stars: {}, mistakes: 0, roundDone: {} };
+  try { nm.stars = JSON.parse(localStorage.getItem('nameStars') || '{}') || {}; } catch (e) {}
+  function nmSave() { try { localStorage.setItem('nameStars', JSON.stringify(nm.stars)); } catch (e) {} }
+
+  function nmRenderChars() {
+    const wrap = document.getElementById('nameChars');
+    wrap.innerHTML = '';
+    NAME_CHARS.forEach((ch, i) => {
+      const b = nm.stars[ch] || 0;
+      const el = document.createElement('div');
+      el.className = `name-ch ${i === nm.idx ? 'cur' : ''} ${nm.roundDone[ch] ? 'done' : ''}`;
+      el.innerHTML = `<div class="c">${ch}</div><div class="s">${b ? '⭐'.repeat(b) : ''}</div>`;
+      el.querySelector('.c').style.fontFamily = ZY_FONT;
+      el.addEventListener('click', () => nmGo(i));
+      wrap.appendChild(el);
+    });
+    const total = Object.values(nm.stars).reduce((a, b) => a + b, 0);
+    document.getElementById('nameStarTotal').textContent = `⭐ ${total}`;
+  }
+
+  function nmBuild() {
+    const box = document.getElementById('nameBox');
+    const size = Math.floor(box.getBoundingClientRect().width);
+    if (!size) return;
+    const el = document.getElementById('nameWriter');
+    el.innerHTML = '';
+    const ch = NAME_CHARS[nm.idx];
+    nm.writer = HanziWriter.create(el, ch, {
+      width: size, height: size, padding: Math.round(size * 0.06),
+      showCharacter: false,
+      showOutline: nm.mode === 'trace',
+      strokeColor: '#1e293b', outlineColor: '#d1d5db', highlightColor: '#f59e0b',
+      drawingColor: '#2563eb', drawingWidth: Math.max(8, size * 0.035),
+      strokeAnimationSpeed: 0.8, delayBetweenStrokes: 350,
+      charDataLoader: (c, done) => done(NAME_DATA[c])
+    });
+    const n = NAME_DATA[ch].strokes.length;
+    document.getElementById('nameInfo').textContent = `${ch}：共 ${n} 劃`;
+    nmStartQuiz();
+  }
+
+  function nmStartQuiz() {
+    const ch = NAME_CHARS[nm.idx];
+    const n = NAME_DATA[ch].strokes.length;
+    nm.mistakes = 0;
+    document.getElementById('nameBox').classList.remove('done-good');
+    document.getElementById('nameStamp').classList.remove('show');
+    document.getElementById('nameMsg').textContent = nm.mode === 'trace'
+      ? `照著淡淡的字，一筆一筆描！（第 1／${n} 劃）`
+      : `不看提示，自己寫寫看！（第 1／${n} 劃）`;
+    nm.writer.quiz({
+      leniency: 1.5,
+      showHintAfterMisses: nm.mode === 'trace' ? 2 : 3,
+      highlightOnComplete: true,
+      onCorrectStroke: (d) => {
+        playTone(700 + d.strokeNum * 25, 'triangle', 0.08, 0, 0.08);
+        if (d.strokesRemaining > 0) document.getElementById('nameMsg').textContent = `👍 對了！第 ${d.strokeNum + 2}／${n} 劃`;
+      },
+      onMistake: (d) => {
+        nm.mistakes++;
+        playTone(220, 'sine', 0.12, 0, 0.08);
+        document.getElementById('nameMsg').textContent = d.mistakesOnStroke >= 2
+          ? `💡 看黃色的提示，照著那一筆寫（第 ${d.strokeNum + 1}／${n} 劃）`
+          : `🤔 這一筆不太對，再試一次（第 ${d.strokeNum + 1}／${n} 劃）`;
+      },
+      onComplete: () => nmDone()
+    });
+  }
+
+  function nmDone() {
+    const ch = NAME_CHARS[nm.idx];
+    const stars = nm.mistakes <= 1 ? 3 : nm.mistakes <= 4 ? 2 : 1;
+    if (stars > (nm.stars[ch] || 0)) nm.stars[ch] = stars;
+    nm.roundDone[ch] = true;
+    nmSave();
+    playCorrectSound();
+    document.getElementById('nameBox').classList.add('done-good');
+    const stamp = document.getElementById('nameStamp');
+    stamp.textContent = stars === 3 ? '💮' : '👍';
+    stamp.classList.add('show');
+    nmRenderChars();
+    const all = NAME_CHARS.every(c => nm.roundDone[c]);
+    document.getElementById('nameMsg').textContent = all
+      ? '🎉 劉禹碩三個字都寫完了！好棒！'
+      : `${'⭐'.repeat(stars)} 寫好了！接著寫下一個字～`;
+    if (all) {
+      setTimeout(() => playWinSound(), 400);
+      nm.roundDone = {};
+      setTimeout(() => nmRenderChars(), 2500);
+    } else {
+      const idxNow = nm.idx;
+      setTimeout(() => {
+        if (nm.idx !== idxNow || !document.getElementById('nameScreen').classList.contains('show')) return;
+        const next = NAME_CHARS.findIndex(c => !nm.roundDone[c]);
+        if (next !== -1) nmGo(next);
+      }, 1700);
+    }
+  }
+
+  function nmGo(i) {
+    nm.idx = (i + NAME_CHARS.length) % NAME_CHARS.length;
+    nmRenderChars();
+    nmBuild();
+  }
+
+  function openNamePractice() {
+    document.getElementById('nameScreen').classList.add('show');
+    requestAnimationFrame(() => nmGo(nm.idx));
+  }
+
+  document.getElementById('zyNameBtn').addEventListener('click', openNamePractice);
+  document.getElementById('nameClose').addEventListener('click', () => {
+    if (nm.writer) nm.writer.cancelQuiz();
+    document.getElementById('nameScreen').classList.remove('show');
+  });
+  document.getElementById('nameAnim').addEventListener('click', () => {
+    if (!nm.writer) return;
+    nm.writer.cancelQuiz();
+    nm.writer.hideCharacter();
+    document.getElementById('nameMsg').textContent = '👀 看清楚筆順喔…';
+    nm.writer.animateCharacter({
+      onComplete: () => setTimeout(() => { nm.writer.hideCharacter(); nmStartQuiz(); }, 700)
+    });
+  });
+  document.getElementById('nameRestart').addEventListener('click', () => { if (nm.writer) { nm.writer.cancelQuiz(); nm.writer.hideCharacter(); nmStartQuiz(); } });
+  document.getElementById('namePrev').addEventListener('click', () => nmGo(nm.idx - 1));
+  document.getElementById('nameNext').addEventListener('click', () => nmGo(nm.idx + 1));
+  document.querySelectorAll('[data-namemode]').forEach(b => b.addEventListener('click', () => {
+    nm.mode = b.dataset.namemode;
+    document.querySelectorAll('[data-namemode]').forEach(x => x.classList.toggle('active', x === b));
+    nmBuild();
+  }));
+  window.addEventListener('resize', () => {
+    if (document.getElementById('nameScreen').classList.contains('show')) requestAnimationFrame(() => nmBuild());
+  });
 
   // 分頁切換
   function switchTab(tab) {
