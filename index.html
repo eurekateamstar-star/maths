@@ -4160,7 +4160,13 @@
     if (v.rate) en.rate = v.rate;
     if (v.name) en.voiceName = v.name;
   } catch (e) {}
-  const EN_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // 從 iPad 主畫面的「網頁 App」打開時，Apple 不允許語音辨識
+  const EN_STANDALONE = !!(window.navigator.standalone ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+  const EN_SR = EN_STANDALONE ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+  const EN_NO_MIC_MSG = EN_STANDALONE
+    ? '📱 主畫面圖示打開時 iPad 不能聽你念：大人聽完按 ✅（改用 Safari 開就能自動判斷）'
+    : '這個瀏覽器不能聽你念，請大人聽完按 ✅';
 
   function enUnit() { return EN_UNITS[en.unit]; }
   function enBuildOrder() {
@@ -4254,9 +4260,10 @@
     enSpeakText(it.say || it.show, en.rate, () => {
       spans.forEach(s => s.classList.remove('speak'));
       mic.classList.remove('wait');
-      mic.textContent = EN_SR ? '🎤 換我念' : '✋ 我念好了';
+      mic.textContent = EN_SR ? '🎤 換我念' : '🗣️ 換我念（大人聽）';
       if (thenListen && EN_SR) setTimeout(() => enStartMic(true), 350);
-      else document.getElementById('enResult').textContent = EN_SR ? '換你念！按 🎤' : '換你大聲念，念完按 ✋';
+      else if (EN_SR) document.getElementById('enResult').textContent = '換你念！按 🎤';
+      else { enShowParentCheck(true); document.getElementById('enResult').textContent = '🗣️ 換你大聲念！' + (EN_STANDALONE ? '（大人聽完按 ✅）' : ''); }
     });
   }
 
@@ -4348,7 +4355,7 @@
     document.getElementById('enCard').classList.remove('listen');
     const mic = document.getElementById('enMic');
     mic.classList.remove('listening');
-    if (!mic.classList.contains('wait')) mic.textContent = EN_SR ? '🎤 換我念' : '✋ 我念好了';
+    if (!mic.classList.contains('wait')) mic.textContent = EN_SR ? '🎤 換我念' : '🗣️ 換我念（大人聽）';
   }
 
   function enJudge(candidates) {
@@ -4403,7 +4410,7 @@
 
   function enStartMic(auto, isRetry) {
     en.activated = true;
-    if (!EN_SR) { enShowParentCheck(true); document.getElementById('enResult').textContent = '這個瀏覽器不能聽你念，請大人聽完按 ✅'; return; }
+    if (!EN_SR) { enShowParentCheck(true); document.getElementById('enResult').textContent = EN_NO_MIC_MSG; return; }
     if (en.listening) { try { en.rec.stop(); } catch (e) { enStopMic(); } return; }
     if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
     let rec;
