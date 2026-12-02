@@ -1195,6 +1195,10 @@
       <button class="zy-btn gray" id="enSkip" style="display:none;">先跳過 ▶</button>
     </div>
     <button class="en-mic" id="enMic">🎤 換我念</button>
+    <div class="en-row" id="enParentRow" style="display:none;">
+      <button class="zy-btn teal" id="enParentOk">✅ 大人聽過：念對了</button>
+      <button class="zy-btn gray" id="enParentAgain">🔁 再聽一次</button>
+    </div>
 
     <div class="en-start" id="enStart">
       <div class="en-start-card">
@@ -4390,53 +4394,83 @@
     }
   }
 
-  function enStartMic(auto) {
+  // iPad Safari 的語音辨識：用「持續聽」模式，由我們判斷念完了沒（停頓約 1.3 秒就結束），
+  // 避免 iPad 一按就立刻自己關掉。
+  let enMicFails = 0;
+  function enShowParentCheck(show) {
+    document.getElementById('enParentRow').style.display = show ? '' : 'none';
+  }
+
+  function enStartMic(auto, isRetry) {
     en.activated = true;
-    if (!EN_SR) { enJudge([enTarget(enItem())]); return; }
-    if (en.listening) { enStopMic(); return; }
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (!EN_SR) { enShowParentCheck(true); document.getElementById('enResult').textContent = '這個瀏覽器不能聽你念，請大人聽完按 ✅'; return; }
+    if (en.listening) { try { en.rec.stop(); } catch (e) { enStopMic(); } return; }
+    if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
     let rec;
-    try { rec = new EN_SR(); } catch (e) { return; }
+    try { rec = new EN_SR(); } catch (e) { enShowParentCheck(true); return; }
     rec.lang = 'en-US';
     rec.interimResults = true;
     rec.maxAlternatives = 5;
-    rec.continuous = false;
+    rec.continuous = true;
     en.rec = rec;
     en.listening = true;
-    let finals = [], gotFinal = false, errMsg = '';
+    const t0 = Date.now();
+    let finals = [], lastInterim = '', errCode = '', silenceTimer = null;
     const mic = document.getElementById('enMic');
     mic.classList.remove('wait');
     mic.classList.add('listening');
-    mic.textContent = '👂 換你念！我在聽…';
+    mic.textContent = '👂 換你念！我在聽…（再按一下結束）';
     document.getElementById('enCard').classList.add('listen');
     document.getElementById('enHeard').textContent = '';
     document.getElementById('enResult').textContent = '🗣️ 大聲跟著念！';
+    const finishSoon = (ms) => {
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => { if (en.rec === rec) { try { rec.stop(); } catch (e) {} } }, ms);
+    };
     rec.onresult = (e) => {
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i];
-        if (res.isFinal) { gotFinal = true; for (let k = 0; k < res.length; k++) finals.push(res[k].transcript); }
+        if (res.isFinal) { for (let k = 0; k < res.length; k++) finals.push(res[k].transcript); }
         else interim += res[0].transcript;
       }
-      if (interim) document.getElementById('enHeard').textContent = `👂 ${interim}…`;
+      if (interim) lastInterim = interim;
+      const shown = interim || finals[finals.length - 1] || '';
+      if (shown) document.getElementById('enHeard').textContent = `👂 ${shown}…`;
+      // 聽到聲音後，停頓 1.3 秒就當作念完了
+      finishSoon(1300);
     };
-    rec.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        errMsg = auto ? '👉 按下面的 🎤 開始念' : '🎤 請允許使用麥克風（iPad：設定 › 一般 › 鍵盤 › 開啟「聽寫」）';
-      } else if (e.error === 'no-speech') errMsg = '🔇 沒聽到聲音，按 🎤 再念一次！';
-    };
+    rec.onerror = (e) => { errCode = e.error || 'error'; };
     rec.onend = () => {
+      clearTimeout(silenceTimer);
       if (en.rec !== rec) return;
       enStopMic();
-      if (gotFinal && finals.length) enJudge(finals);
-      else document.getElementById('enResult').textContent = errMsg || '🔇 沒聽到聲音，按 🎤 再念一次！';
+      const cands = finals.length ? finals : (lastInterim ? [lastInterim] : []);
+      if (cands.length) { enMicFails = 0; enJudge(cands); return; }
+      const quick = Date.now() - t0 < 1500;
+      // iPad 有時一開就馬上關掉：自動再開一次
+      if (quick && !isRetry && !errCode) { setTimeout(() => enStartMic(auto, true), 250); return; }
+      enMicFails++;
+      let msg;
+      if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+        msg = auto ? '👉 按下面的 🎤 開始念' : '🎤 iPad 不讓網頁用麥克風：請用 Safari 打開（不要用主畫面圖示），並允許麥克風';
+      } else if (errCode === 'audio-capture') msg = '🎤 找不到麥克風，檢查一下 iPad 的麥克風設定';
+      else if (errCode === 'network') msg = '📶 語音辨識需要網路，檢查一下 Wi-Fi';
+      else if (errCode === 'language-not-supported') msg = '🌐 iPad 還沒有英文聽寫：設定 › 一般 › 鍵盤 › 新增「英文（美國）」鍵盤';
+      else msg = '🔇 沒聽到聲音，按 🎤 再念一次！';
+      document.getElementById('enResult').textContent = msg;
+      document.getElementById('enHeard').textContent = errCode ? `（代碼：${errCode}）` : '';
+      // 一直聽不到，就讓大人幫忙判斷，練習不會卡住
+      if (enMicFails >= 2 || errCode === 'service-not-allowed' || errCode === 'language-not-supported') enShowParentCheck(true);
     };
     try { rec.start(); } catch (e) {
       enStopMic();
       document.getElementById('enResult').textContent = '👉 按下面的 🎤 開始念';
+      return;
     }
     setTimeout(() => { if (en.rec === rec) { try { rec.stop(); } catch (e) {} } }, 9000);
   }
+
 
   // ---------- 按鈕 ----------
   document.getElementById('enStartBtn').addEventListener('click', () => {
@@ -4450,6 +4484,17 @@
     if (document.getElementById('enMic').classList.contains('wait')) return;
     enStartMic(false);
   });
+  document.getElementById('enParentOk').addEventListener('click', () => {
+    enStopMic();
+    enWordSpans().forEach(s => { s.classList.remove('miss'); s.classList.add('ok'); });
+    playCorrectSound();
+    document.getElementById('enCard').classList.add('good');
+    const stamp = document.getElementById('enStamp');
+    stamp.textContent = '👍'; stamp.classList.add('show');
+    document.getElementById('enResult').textContent = '⭐⭐ Good! 念得很好！';
+    enMarkDone(2);
+  });
+  document.getElementById('enParentAgain').addEventListener('click', () => enSpeak(false));
   document.getElementById('enSkip').addEventListener('click', () => {
     enStopMic();
     document.getElementById('enResult').textContent = '⏭️ 先跳過，等一下再練！';
