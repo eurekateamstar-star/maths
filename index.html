@@ -180,12 +180,15 @@
       display: flex;
       gap: 4px;
       flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
     }
 
     .car-slot {
       position: relative;
-      flex: 1;
-      min-width: 44px;
+      flex: 0 0 58px;
+      min-width: 58px;
       background: #ffffff;
       border: 2px solid #cbd5e1;
       border-radius: 8px;
@@ -214,10 +217,10 @@
     }
 
     .car-slot-icon {
-      font-size: 18px;
-      line-height: 1;
-      display: inline-block;
-      transform: scaleX(-1);
+      width: 50px;
+      height: 25px;
+      object-fit: contain;
+      display: block;
     }
 
     .car-slot.locked .car-slot-icon {
@@ -298,6 +301,24 @@
       z-index: 2;
     }
 
+    .vehicle-mover.locked::after {
+      content: '🔒';
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      font-size: 14px;
+    }
+
+    .vehicle-mover.nope {
+      animation: nopeShake 0.4s;
+    }
+
+    @keyframes nopeShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
     .vehicle-mover {
       position: absolute;
       left: 1%;
@@ -311,8 +332,9 @@
     }
 
     .vehicle-emoji {
-      display: inline-block;
-      transform: scaleX(-1);
+      display: block;
+      height: 30px;
+      width: auto;
     }
 
     .vehicle-mover.vroom {
@@ -539,10 +561,14 @@
     }
 
     .big-car {
-      font-size: 78px;
-      display: inline-block;
-      transform: scaleX(-1);
       margin: 10px 0;
+    }
+
+    .big-car img {
+      width: 210px;
+      max-width: 80%;
+      height: auto;
+      animation: chug 0.9s ease infinite;
     }
 
     .btn-big {
@@ -726,6 +752,278 @@
       text-align: center;
       box-shadow: 0 15px 35px rgba(0,0,0,0.3);
     }
+
+    /* ===== 分頁 ===== */
+    .tab-switch {
+      display: flex;
+      gap: 4px;
+      padding-right: 8px;
+      margin-right: 2px;
+      border-right: 2px dashed #e6d5ac;
+    }
+
+    .tab-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: var(--dark);
+      padding: 3px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+
+    .tab-btn.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #fff;
+      box-shadow: 0 2px 0 #1f7a6f;
+    }
+
+    body.tab-zhuyin .abacus-only { display: none !important; }
+    body:not(.tab-zhuyin) .zhuyin-only { display: none !important; }
+
+    /* ===== 注音寫字練習 ===== */
+    .zy-page {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 10px;
+      background: var(--bg-paper);
+      border: 2px solid #e6d5ac;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .zy-write-col {
+      flex: 0 0 auto;
+      height: 100%;
+      aspect-ratio: 1;
+      max-width: 62%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zy-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      max-height: 100%;
+      background: #fff;
+      border: 4px solid #dc2626;
+      border-radius: 6px;
+      box-shadow: 0 4px 0 #fecaca;
+      overflow: hidden;
+    }
+
+    .zy-box.done-good { border-color: var(--success-border); box-shadow: 0 4px 0 #bbf7d0; }
+    .zy-box.try-again { animation: nopeShake 0.4s; }
+
+    .zy-grid-line {
+      position: absolute;
+      border: 0 dashed #fca5a5;
+      pointer-events: none;
+    }
+
+    .zy-grid-line.h { left: 0; right: 0; top: 50%; border-top-width: 2px; }
+    .zy-grid-line.v { top: 0; bottom: 0; left: 50%; border-left-width: 2px; }
+
+    .zy-guide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .zy-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .zy-stamp {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      font-size: 34px;
+      pointer-events: none;
+      transform: scale(0);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .zy-stamp.show { transform: scale(1); }
+
+    .zy-side {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .zy-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 2px solid #e6d5ac;
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+
+    .zy-big {
+      font-size: 64px;
+      line-height: 1;
+      color: #dc2626;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .zy-word { font-size: 18px; font-weight: 900; color: var(--dark); }
+    .zy-sub { font-size: 13px; color: #64748b; font-weight: 700; margin-top: 2px; }
+
+    .zy-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .zy-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 3px 0 #b4533a;
+      white-space: nowrap;
+    }
+
+    .zy-btn:active { transform: translateY(2px); box-shadow: none; }
+    .zy-btn.gray { background: #94a3b8; box-shadow: 0 3px 0 #64748b; }
+    .zy-btn.teal { background: var(--secondary); box-shadow: 0 3px 0 #1f7a6f; }
+    .zy-btn.blue { background: #3b82f6; box-shadow: 0 3px 0 #1d4ed8; }
+
+    .zy-mode {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 12px;
+      padding: 3px;
+    }
+
+    .zy-mode button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .zy-mode button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+
+    .zy-result {
+      min-height: 26px;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--dark);
+    }
+
+    .zy-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 5px;
+      align-content: start;
+      background: #fff;
+      border: 2px solid #e6d5ac;
+      border-radius: 14px;
+      padding: 6px;
+    }
+
+    .zy-chip {
+      position: relative;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 3px 0 1px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .zy-chip .c { font-size: 24px; line-height: 1.1; color: var(--dark); }
+    .zy-chip .s { font-size: 8px; line-height: 1; color: #f59e0b; min-height: 9px; letter-spacing: -1px; }
+    .zy-chip.cur { border-color: var(--primary); background: #ffedd5; }
+    .zy-chip.got3 { background: #dcfce7; border-color: #86efac; }
+    .zy-chip.cur.got3 { border-color: var(--primary); }
+
+    .zy-list { grid-template-columns: repeat(5, 1fr); grid-auto-rows: minmax(52px, 96px); align-content: start; }
+    .zy-list .zy-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .zy-chip .c { font-size: clamp(28px, 5vh, 44px); }
+
+    /* iPad：避免長按選字、雙點放大 */
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    button, .zy-chip, .car-slot, .vehicle-mover { touch-action: manipulation; }
+    .zy-chip .n { position: absolute; top: 1px; left: 4px; font-size: 9px; font-weight: 900; color: #94a3b8; }
+    .zy-chip.done { background: #dcfce7; border-color: #86efac; }
+    .zy-chip.done::after { content: '✓'; position: absolute; top: 0; right: 4px; font-size: 12px; font-weight: 900; color: #16a34a; }
+    .zy-chip.cur { border-color: var(--primary); background: #ffedd5; }
+
+    .bee-lock-btn.locked { opacity: 0.6; }
+
+    /* ===== 小蜜蜂射擊 ===== */
+    .bee-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      background: #0b1023;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bee-screen.show { display: flex; }
+    .bee-stage { position: relative; flex: 1; overflow: hidden; touch-action: none; }
+    #beeCanvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .bee-tip {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.9); color: #334155; font-weight: 800; font-size: 14px;
+      padding: 6px 14px; border-radius: 50px; pointer-events: none; white-space: nowrap;
+      animation: fadeTip 5s forwards;
+    }
+    @keyframes fadeTip { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+    @media (orientation: portrait) {
+      .zy-page { flex-direction: column; }
+      .zy-write-col { height: auto; width: 100%; max-width: none; max-height: 55%; }
+      .zy-box { height: 100%; width: auto; }
+    }
+
+    /* 手機直放：寫字格放滿寬度，整頁可以往下捲看到 10 個字 */
+    @media (max-width: 600px) {
+      .zy-page { overflow-y: auto; }
+      .zy-write-col { max-height: none; flex: none; }
+      .zy-box { width: 100%; height: auto; }
+      .zy-side { flex: none; }
+      .zy-list { flex: none; overflow: visible; }
+      .zy-btn { font-size: 15px; padding: 9px 4px; }
+    }
   </style>
 </head>
 <body>
@@ -734,53 +1032,142 @@
   <!-- 單排壓縮版控制列 -->
   <div class="top-bar">
     <div class="top-left">
-      <div class="title-tag" id="sheetTitle">基礎篇</div>
-      <button class="btn-pill active" data-mode="basic">3筆</button>
-      <button class="btn-pill" data-mode="four">4筆</button>
-      <button class="btn-pill" data-mode="teen">雙位(1~19)</button>
+      <div class="tab-switch">
+        <button class="tab-btn active" data-tab="abacus">🧮 珠心算</button>
+        <button class="tab-btn" data-tab="zhuyin">ㄅㄆㄇ 寫字</button>
+      </div>
+      <div class="title-tag abacus-only" id="sheetTitle">基礎篇</div>
+      <button class="btn-pill active abacus-only" data-mode="basic">3筆</button>
+      <button class="btn-pill abacus-only" data-mode="four">4筆</button>
+      <button class="btn-pill abacus-only" data-mode="teen">雙位(1~19)</button>
     </div>
     <div class="top-right">
-      <div class="status-msg" id="statusMsg">✏️ 手寫答案；點車子可玩賽車！</div>
-      <div class="progress-pill"><span id="progressText">0</span>/10 題</div>
-      <button class="btn-pill" id="newSheetBtn">🔄 換題</button>
+      <div class="status-msg abacus-only" id="statusMsg">✏️ 手寫答案；10 題全部答對就能玩賽車！</div>
+      <div class="progress-pill abacus-only"><span id="progressText">0</span>/10 題</div>
+      <div class="status-msg zhuyin-only" id="zyStatus">✏️ 寫完 10 個注音就能玩小蜜蜂！</div>
+      <div class="progress-pill zhuyin-only"><span id="zyProgress">0</span>/10 個</div>
+      <div class="progress-pill zhuyin-only">⭐ <span id="zyTotal">0</span></div>
+      <button class="btn-pill zhuyin-only bee-lock-btn locked" id="zyBeeBtn">🐝 小蜜蜂 🔒</button>
+      <button class="btn-pill abacus-only" id="newSheetBtn">🔄 換題</button>
       <button class="btn-pill" id="soundBtn">🔊 開</button>
     </div>
   </div>
 
   <!-- 壓縮版車庫 + 賽道並排 -->
-  <div class="compact-dock">
+  <div class="compact-dock abacus-only">
     <div class="garage-strip">
-      <div class="garage-label">🚗 車庫(<span id="carCount">1</span>/8)</div>
+      <div class="garage-label">🚗 車庫(<span id="carCount">1</span>/<span id="carTotal">20</span>)</div>
       <div class="garage-slots" id="garageSlots"></div>
     </div>
     <div class="track-box">
       <div class="railway"></div>
       <div class="station-dots" id="stationDots"></div>
       <div class="finish-flag">🏁</div>
-      <div class="vehicle-mover" id="vehicleMover" title="點我開始賽車小遊戲！">
-        <span class="vehicle-emoji" id="vehicleEmoji">🚂</span>
+      <div class="vehicle-mover" id="vehicleMover" title="10 題全部答對就能玩賽車！">
+        <img class="vehicle-emoji" id="vehicleEmoji" alt="">
       </div>
     </div>
   </div>
 
   <!-- 超大空間珠心算直式練習表 -->
-  <div class="worksheet-sheet" id="worksheetSheet"></div>
+  <div class="worksheet-sheet abacus-only" id="worksheetSheet"></div>
+
+  <!-- 注音寫字練習 -->
+  <div class="zy-page zhuyin-only" id="zyPage">
+    <div class="zy-write-col">
+      <div class="zy-box" id="zyBox">
+        <div class="zy-grid-line h"></div>
+        <div class="zy-grid-line v"></div>
+        <div class="zy-guide" id="zyGuide">ㄅ</div>
+        <canvas class="zy-canvas" id="zyCanvas"></canvas>
+        <div class="zy-stamp" id="zyStamp">💮</div>
+      </div>
+    </div>
+    <div class="zy-side">
+      <div class="zy-info">
+        <div class="zy-big" id="zyBig">ㄅ</div>
+        <div>
+          <div class="zy-word" id="zyWord">爸爸的ㄅ</div>
+          <div class="zy-sub" id="zyCount">第 1 個／共 37 個</div>
+        </div>
+      </div>
+      <div class="zy-mode">
+        <button data-zymode="trace" class="active">👀 看著描</button>
+        <button data-zymode="free">✍️ 自己寫</button>
+      </div>
+      <div class="zy-row">
+        <button class="zy-btn blue" id="zySpeak">🔊 唸給我聽</button>
+        <button class="zy-btn gray" id="zyClear">🧹 重寫</button>
+        <button class="zy-btn" id="zyCheck">✓ 寫好了</button>
+      </div>
+      <div class="zy-result" id="zyResult">照著淡淡的字描描看，停筆就會自動檢查！</div>
+      <div class="zy-row">
+        <button class="zy-btn teal" id="zyPrev">◀ 上一個</button>
+        <button class="zy-btn teal" id="zyNext">下一個 ▶</button>
+      </div>
+      <div class="zy-list" id="zyList"></div>
+    </div>
+  </div>
+
 </div>
 
 <div class="modal-overlay" id="winModal">
   <div class="modal-card">
     <h2 style="margin:0 0 8px; font-size:26px;" id="winTitle">🎉 整張寫完啦，太棒了！</h2>
     <p style="margin:0; color:#475569; font-size:16px;" id="winDesc">獲得一台全新的交通工具！</p>
-    <div class="big-car" id="winCarEmoji">🏎️</div>
+    <div class="big-car"><img id="winCarEmoji" alt=""></div>
     <div style="font-size:20px; font-weight:900; color:var(--primary); margin-bottom:10px;" id="winCarName">閃電跑車</div>
-    <button class="btn-big" id="nextSheetBtn">開新車寫下一張！</button>
+    <button class="btn-big" id="playRaceBtn">🏎️ 開新車去賽車！</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="zyWinModal">
+  <div class="modal-card">
+    <h2 style="margin:0 0 8px; font-size:26px;">🎉 10 個注音都寫完了！</h2>
+    <p style="margin:0; color:#475569; font-size:16px;">太厲害了！小蜜蜂飛來了，快去打蜜蜂吧！</p>
+    <div style="font-size:84px; margin:8px 0;">🐝</div>
+    <button class="btn-big" id="zyPlayBeeBtn">🚀 去玩小蜜蜂！</button>
+  </div>
+</div>
+
+<div class="bee-screen" id="beeScreen">
+  <div class="rc-hud">
+    <div class="rc-title">🐝 小蜜蜂大作戰</div>
+    <div class="rc-stats">
+      <div class="rc-chip" id="beeLives">💖💖💖</div>
+      <div class="rc-chip">🌊 第 <span id="beeWave">1</span> 波</div>
+      <div class="rc-chip">⭐ <span id="beeScore">0</span> 分</div>
+    </div>
+    <div class="rc-btns">
+      <button class="rc-btn rc-btn-exit" id="beeExitBtn">✏️ 回到寫字</button>
+    </div>
+  </div>
+  <div class="bee-stage">
+    <canvas id="beeCanvas"></canvas>
+    <div class="bee-tip">👆 手指左右滑動移動飛船，會自動發射子彈！</div>
+    <div class="rc-steer-controls">
+      <button class="steer-btn" id="beeLeft">◀</button>
+      <button class="steer-btn" id="beeRight">▶</button>
+    </div>
+    <div class="rc-gameover" id="beeGameOver">
+      <div class="rc-gameover-card">
+        <h2 style="margin:0 0 8px; font-size:28px;">🐝 遊戲結束！</h2>
+        <p style="font-size:18px; font-weight:800; color:#334155; margin:8px 0;">
+          得分：<span id="beeFinalScore" style="color:var(--primary);">0</span> 分<br>
+          打到第 <span id="beeFinalWave" style="color:#d97706;">1</span> 波
+        </p>
+        <p style="font-size:14px; color:#64748b; margin:4px 0 6px;" id="beeBestText"></p>
+        <p style="font-size:15px; font-weight:800; color:var(--primary); margin:0 0 10px;" id="beeCountdown"></p>
+        <button class="btn-big" id="beeBackBtn">✏️ 馬上回到寫字練習</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <div class="racing-screen" id="racingScreen">
   <div class="rc-hud">
     <div class="rc-title">
-      <span id="rcCarIcon" style="display:inline-block; transform:scaleX(-1); font-size:26px;">🚂</span>
+      <img id="rcCarIcon" alt="" style="height:30px; vertical-align:middle;">
       <span id="rcCarName">小火車</span>
     </div>
     <div class="rc-stats">
@@ -810,24 +1197,157 @@
           收集星星：<span id="rcFinalStars" style="color:#d97706;">0</span> 顆
         </p>
         <p style="font-size:14px; color:#64748b; margin:4px 0 14px;" id="rcBestText"></p>
-        <button class="btn-big" id="rcRetryBtn" style="background:var(--secondary); box-shadow:0 4px 0 #1f7a6f;">🔄 再開一局</button>
-        <button class="btn-big" id="rcBackBtn">✏️ 回到算術練習</button>
+        <p style="font-size:15px; font-weight:800; color:var(--primary); margin:0 0 10px;" id="rcBackCountdown"></p>
+        <button class="btn-big" id="rcBackBtn">✏️ 馬上回到珠算練習</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+  // ==============================
+  // 20 台原創超跑（合金小汽車風格 SVG，車頭朝右）
+  // ==============================
   const VEHICLES = [
-    { id: 'train', emoji: '🚂', name: '小火車', color: '#ef4444', accent: '#fbbf24' },
-    { id: 'redcar', emoji: '🚗', name: '小紅車', color: '#dc2626', accent: '#ffffff' },
-    { id: 'f1', emoji: '🏎️', name: '賽車', color: '#f97316', accent: '#fde047' },
-    { id: 'police', emoji: '🚓', name: '警車', color: '#1e293b', accent: '#ffffff' },
-    { id: 'fire', emoji: '🚒', name: '消防車', color: '#b91c1c', accent: '#facc15' },
-    { id: 'ambulance', emoji: '🚑', name: '救護車', color: '#f8fafc', accent: '#ef4444' },
-    { id: 'tractor', emoji: '🚜', name: '怪手車', color: '#eab308', accent: '#1f2937' },
-    { id: 'rocket', emoji: '🚀', name: '火箭', color: '#3b82f6', accent: '#f97316' }
+    { id: 'sc01', name: '閃電紅',   kind: 'wedge',    color: '#dc2626', accent: '#111827' },
+    { id: 'sc02', name: '藍色旋風', kind: 'curvy',    color: '#1d4ed8', accent: '#e5e7eb' },
+    { id: 'sc03', name: '萊姆火箭', kind: 'hyper',    color: '#84cc16', accent: '#111827' },
+    { id: 'sc04', name: '橘子快手', kind: 'wedge',    color: '#f97316', accent: '#111827', stripe: '#111827' },
+    { id: 'police', name: '超跑警車', kind: 'police', color: '#f8fafc', accent: '#111827' },
+    { id: 'sc06', name: '銀色流星', kind: 'curvy',    color: '#cbd5e1', accent: '#334155' },
+    { id: 'sc07', name: '黃金獵豹', kind: 'hyper',    color: '#facc15', accent: '#111827' },
+    { id: 'sc08', name: '賽道 7 號', kind: 'race',    color: '#f8fafc', accent: '#ef4444', num: 7, stripe: '#2563eb' },
+    { id: 'sc09', name: '紫色魔法', kind: 'wedge',    color: '#7c3aed', accent: '#111827', stripe: '#f0abfc' },
+    { id: 'sc10', name: '夜影黑豹', kind: 'hyper',    color: '#1f2937', accent: '#ef4444' },
+    { id: 'sc11', name: '敞篷陽光', kind: 'roadster', color: '#ef4444', accent: '#fde68a' },
+    { id: 'sc12', name: '雙線肌肉', kind: 'muscle',   color: '#0ea5e9', accent: '#111827', stripe: '#f8fafc' },
+    { id: 'sc13', name: '翡翠綠光', kind: 'curvy',    color: '#059669', accent: '#e5e7eb' },
+    { id: 'sc14', name: '賽道 21 號', kind: 'race',   color: '#facc15', accent: '#111827', num: 21, stripe: '#111827' },
+    { id: 'sc15', name: '粉紅閃光', kind: 'roadster', color: '#ec4899', accent: '#f8fafc' },
+    { id: 'sc16', name: '火焰肌肉', kind: 'muscle',   color: '#b91c1c', accent: '#111827', stripe: '#fbbf24' },
+    { id: 'sc17', name: '冰藍極速', kind: 'hyper',    color: '#67e8f9', accent: '#0f172a', stripe: '#0f172a' },
+    { id: 'sc18', name: '賽道 99 號', kind: 'race',   color: '#16a34a', accent: '#f8fafc', num: 99, stripe: '#facc15' },
+    { id: 'sc19', name: '珍珠白馬', kind: 'wedge',    color: '#f1f5f9', accent: '#111827', stripe: '#dc2626' },
+    { id: 'sc20', name: '冠軍金冠', kind: 'hyper',    color: '#d97706', accent: '#111827', stripe: '#fef3c7' }
   ];
+
+  function shadeHex(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const f = (c) => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+    return '#' + [f(r), f(g), f(b)].map(c => c.toString(16).padStart(2, '0')).join('');
+  }
+
+  function carSVG(v) {
+    const C = v.color, A = v.accent;
+    const dk = shadeHex(C, -0.38), lt = shadeHex(C, 0.4);
+    const p = [];
+    const defs = `<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${lt}"/><stop offset=".5" stop-color="${C}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".6" stop-color="#0c4a6e"/><stop offset="1" stop-color="#082f49"/></linearGradient>
+      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".55" stop-color="#cbd5e1"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs>`;
+    const path = (d, f, s, w = 1.4) => p.push(`<path d="${d}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>`);
+    const body = (d) => path(d, 'url(#b)', dk, 1.6);
+    const glass = (d) => path(d, 'url(#g)', '#0f172a', 1);
+    const gloss = (d) => p.push(`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`);
+    const wheel = (cx, r = 10) => {
+      const cy = 62 - r;
+      let s = `<circle cx="${cx}" cy="${cy}" r="${r + 2.2}" fill="${dk}"/>` +
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#111827"/>` +
+        `<circle cx="${cx}" cy="${cy}" r="${r * 0.66}" fill="url(#m)" stroke="#64748b" stroke-width=".8"/>`;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        s += `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * r * 0.6).toFixed(1)}" y2="${(cy + Math.sin(a) * r * 0.6).toFixed(1)}" stroke="#64748b" stroke-width="1.6"/>`;
+      }
+      s += `<circle cx="${cx}" cy="${cy}" r="${r * 0.18}" fill="#334155"/>`;
+      p.push(s);
+    };
+    const lights = (hx, hy, tx, ty) => {
+      path(`M${hx} ${hy} l7 -1.5 l-1 3 l-7 1 Z`, '#fef9c3', '#a16207', .8);
+      path(`M${tx} ${ty} l5 0 l0 3 l-5 1 Z`, '#ef4444', '#7f1d1d', .8);
+    };
+    const skirt = () => path('M14 52 L116 52 L114 55 L16 55 Z', '#111827');
+    const stripes = (y0, y1) => {
+      if (!v.stripe) return;
+      p.push(`<path d="M10 ${y0} L120 ${y1}" stroke="${v.stripe}" stroke-width="3" opacity=".95"/>`);
+    };
+
+    switch (v.kind) {
+      case 'wedge':
+      case 'police':
+        body('M6 50 Q4 40 12 38 L28 34 Q48 20 66 19 Q78 19 86 26 L116 38 Q123 41 122 50 Z');
+        glass('M46 33 Q56 23 66 22 Q76 22 82 28 L84 33 Z');
+        path('M62 22 L60 33', 'none', '#0f172a', 1.2);
+        path('M44 40 L58 40 L54 46 L46 46 Z', A); // 側進氣
+        stripes(44, 44);
+        gloss('M58 21.5 Q68 20 78 22'); gloss('M90 30 L110 37');
+        lights(112, 40, 7, 39);
+        path('M4 35 L18 33 L18 36 L6 38 Z', A);
+        skirt();
+        if (v.kind === 'police') {
+          path('M8 42 L120 42 L120 47 L8 47 Z', '#111827');
+          p.push(`<rect x="58" y="15" width="8" height="4" rx="1.5" fill="#ef4444"/><rect x="66" y="15" width="8" height="4" rx="1.5" fill="#3b82f6"/>`);
+          p.push(`<text x="64" y="46.3" font-size="5" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">POLICE</text>`);
+        }
+        wheel(30); wheel(100); break;
+      case 'curvy':
+        body('M6 50 Q4 40 14 37 Q30 33 42 31 Q54 20 70 20 Q86 20 94 30 Q112 33 118 38 Q124 42 122 50 Z');
+        glass('M50 31 Q58 23 70 23 Q82 23 88 31 Z');
+        path('M69 23 L69 31', 'none', '#0f172a', 1.2);
+        path('M38 41 Q46 37 56 41', 'none', A, 2);
+        stripes(43, 43);
+        gloss('M56 22 Q70 19.5 84 23'); gloss('M98 31 Q110 33 116 37');
+        lights(113, 39, 7, 39);
+        skirt(); wheel(30); wheel(100); break;
+      case 'hyper':
+        body('M5 49 Q4 40 10 38 L30 34 Q46 22 62 21 Q74 21 82 27 L118 39 Q124 42 122 49 Z');
+        glass('M44 33 Q54 24 63 24 Q73 24 79 29 L80 33 Z');
+        path('M40 39 L60 38 L56 47 L44 47 Z', '#111827');
+        path('M44 40 L58 39.5', 'none', '#475569', 1);
+        stripes(43, 43);
+        // 大尾翼
+        path('M6 26 L26 26 L26 29 L6 29 Z', A); path('M14 29 L16 35 L18 35 L18 29 Z', A);
+        gloss('M54 23 Q64 21 74 24'); gloss('M86 29 L112 38');
+        lights(113, 40, 6, 39);
+        skirt(); wheel(30, 10.5); wheel(100, 10.5); break;
+      case 'race':
+        body('M5 50 Q4 40 12 37 L30 34 Q48 21 66 20 Q78 20 86 27 L116 38 Q123 41 122 50 Z');
+        glass('M46 33 Q56 24 66 23 Q76 23 82 29 L83 33 Z');
+        p.push(`<path d="M8 45 L120 41" stroke="${v.stripe}" stroke-width="5"/><path d="M8 40 L120 36" stroke="${A}" stroke-width="2.5"/>`);
+        p.push(`<circle cx="64" cy="42" r="7" fill="#fff" stroke="#111827" stroke-width="1.2"/><text x="64" y="45.2" font-size="${v.num > 9 ? 7.5 : 9}" font-weight="900" fill="#111827" text-anchor="middle" font-family="Arial">${v.num}</text>`);
+        path('M5 25 L24 25 L24 28.5 L5 28.5 Z', '#111827'); path('M12 28.5 L14 35 L16 35 L16 28.5 Z', '#111827');
+        gloss('M58 22 Q68 20.5 78 23');
+        lights(112, 40, 6, 39);
+        skirt(); wheel(30, 10.5); wheel(100, 10.5); break;
+      case 'roadster':
+        body('M6 50 Q4 40 14 37 L44 35 L52 30 L56 35 L86 35 Q110 34 118 39 Q124 43 122 50 Z');
+        path('M56 35 L64 25 L67 25 L60 35 Z', 'url(#g)', '#0f172a', 1);
+        p.push(`<path d="M30 35 Q32 26 40 26 Q46 26 48 35 Z" fill="#111827"/>`); // 座椅
+        p.push(`<circle cx="42" cy="24" r="5.5" fill="#fcd9b6" stroke="#b45309" stroke-width=".8"/><path d="M36.5 23 Q42 15 47.5 23 Z" fill="${A}"/>`);
+        p.push(`<circle cx="56" cy="31" r="3" fill="none" stroke="#111827" stroke-width="1.6"/>`);
+        gloss('M70 36 Q96 35 114 39');
+        lights(113, 40, 7, 40);
+        skirt(); wheel(30); wheel(100); break;
+      case 'muscle':
+        body('M6 50 L6 38 Q6 34 12 34 L40 32 Q50 21 62 21 L80 21 Q86 21 90 31 L116 34 Q122 35 122 42 L122 50 Z');
+        glass('M48 31 Q54 24 62 24 L70 24 L70 31 Z'); glass('M73 24 L80 24 Q84 24 86 31 L73 31 Z');
+        p.push(`<path d="M90 31 L122 35 M92 34 L122 38" stroke="${v.stripe}" stroke-width="2.5"/><path d="M6 37 L40 35 M6 40 L40 38" stroke="${v.stripe}" stroke-width="2.5"/>`);
+        path('M4 32 L16 32 L16 35 L4 35 Z', A);
+        gloss('M54 22.5 L82 22.5');
+        path('M118 37 l4 0 l0 4 l-4 0 Z', '#fef9c3', '#a16207', .8);
+        path('M5 39 l3 0 l0 4 l-3 0 Z', '#ef4444', '#7f1d1d', .8);
+        skirt(); wheel(30, 10.5); wheel(100, 10.5); break;
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 6 132 60">${defs}` +
+      `<ellipse cx="64" cy="62" rx="60" ry="3.5" fill="#000" opacity=".18"/>` + p.join('') + '</svg>';
+  }
+
+  const CAR_IMG_CACHE = {};
+  function carImgSrc(v) {
+    if (!CAR_IMG_CACHE[v.id]) CAR_IMG_CACHE[v.id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(carSVG(v));
+    return CAR_IMG_CACHE[v.id];
+  }
 
   const state = {
     mode: 'basic',
@@ -838,6 +1358,25 @@
     questions: [],
     bestDist: 0
   };
+
+  // 記住已收集的車子（重新整理網頁也不會不見）
+  const SAVE_KEY = 'abacusCarGarage';
+  function loadGarage() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+      if (d.unlockedCount >= 1) state.unlockedCount = Math.min(d.unlockedCount, VEHICLES.length);
+      if (d.activeVehicle >= 0 && d.activeVehicle < state.unlockedCount) state.activeVehicle = d.activeVehicle;
+      if (d.bestDist > 0) state.bestDist = d.bestDist;
+    } catch (e) {}
+  }
+  function saveGarage() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        unlockedCount: state.unlockedCount, activeVehicle: state.activeVehicle, bestDist: state.bestDist
+      }));
+    } catch (e) {}
+  }
+  loadGarage();
 
   // ==============================
   // 音效系統
@@ -1212,7 +1751,7 @@
     renderWorksheet();
     renderTopGarage();
     updateTrackUI();
-    document.getElementById('statusMsg').textContent = '✏️ 手寫答案；點車子可玩賽車！';
+    document.getElementById('statusMsg').textContent = '✏️ 手寫答案；10 題全部答對就能玩賽車！';
   }
 
   // ==============================
@@ -1222,6 +1761,7 @@
     const slotsWrap = document.getElementById('garageSlots');
     slotsWrap.innerHTML = '';
     document.getElementById('carCount').textContent = state.unlockedCount;
+    document.getElementById('carTotal').textContent = VEHICLES.length;
 
     VEHICLES.forEach((v, idx) => {
       const unlocked = idx < state.unlockedCount;
@@ -1230,12 +1770,13 @@
       slot.className = `car-slot ${unlocked ? '' : 'locked'} ${selected ? 'selected' : ''}`;
       slot.innerHTML = `
         ${unlocked ? '' : '<span class="car-lock-tag">🔒</span>'}
-        <span class="car-slot-icon">${v.emoji}</span>
+        <img class="car-slot-icon" src="${carImgSrc(v)}" alt="">
         <span class="car-slot-name">${v.name}</span>
       `;
       if (unlocked) {
         slot.addEventListener('click', () => {
           state.activeVehicle = idx;
+          saveGarage();
           playHornSound();
           renderTopGarage();
           updateTrackUI();
@@ -1243,6 +1784,7 @@
         });
       }
       slotsWrap.appendChild(slot);
+      if (selected) requestAnimationFrame(() => slot.scrollIntoView({ block: 'nearest', inline: 'center' }));
     });
   }
 
@@ -1260,7 +1802,8 @@
 
     const percent = 1 + (doneCount / 10) * 86;
     document.getElementById('vehicleMover').style.left = `${percent}%`;
-    document.getElementById('vehicleEmoji').textContent = VEHICLES[state.activeVehicle].emoji;
+    document.getElementById('vehicleEmoji').src = carImgSrc(VEHICLES[state.activeVehicle]);
+    document.getElementById('vehicleMover').classList.toggle('locked', doneCount < 10);
   }
 
   document.getElementById('vehicleMover').addEventListener('click', () => {
@@ -1389,10 +1932,30 @@
     rcStarsEl.textContent = rc.stars;
   }
 
+  // 作答完成（10 題全部答對）才可以玩賽車
+  function isSheetComplete() {
+    return state.questions.length > 0 && state.questions.every(q => q.status === 'correct');
+  }
+
   function openRacingGame(vehicleIdx) {
+    if (!isSheetComplete()) {
+      const left = state.questions.filter(q => q.status !== 'correct').length;
+      playWrongSound();
+      document.getElementById('statusMsg').textContent = `🔒 還有 ${left} 題還沒答對，10 題全部寫完才能玩賽車喔！`;
+      const mover = document.getElementById('vehicleMover');
+      mover.classList.remove('nope');
+      void mover.offsetWidth;
+      mover.classList.add('nope');
+      const firstIdx = state.questions.findIndex(q => q.status !== 'correct');
+      if (firstIdx !== -1) {
+        state.activeIndex = firstIdx;
+        updateAllBoxesUI();
+      }
+      return;
+    }
     rc.vehicleIdx = vehicleIdx;
     const v = VEHICLES[vehicleIdx];
-    document.getElementById('rcCarIcon').textContent = v.emoji;
+    document.getElementById('rcCarIcon').src = carImgSrc(v);
     document.getElementById('rcCarName').textContent = `${v.name} 極速前進！`;
 
     rc.active = true;
@@ -1537,8 +2100,8 @@
       ctx.beginPath(); ctx.arc(0, -2, 7, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.fillStyle = '#0f172a';
-      const wW = v.id === 'tractor' ? 10 : 7;
-      const wH = v.id === 'tractor' ? 16 : 14;
+      const wW = (v.id === 'digger' || v.id === 'dozer') ? 10 : 7;
+      const wH = (v.id === 'digger' || v.id === 'dozer') ? 16 : 14;
       ctx.fillRect(-25, -24, wW, wH);
       ctx.fillRect(25 - wW, -24, wW, wH);
       ctx.fillRect(-26, 10, wW + 1, wH + 2);
@@ -1546,7 +2109,7 @@
 
       ctx.fillStyle = v.color;
       ctx.beginPath();
-      ctx.roundRect(-20, -34, 40, 68, v.id === 'f1' ? 16 : 10);
+      ctx.roundRect(-20, -34, 40, 68, 16);
       ctx.fill();
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 2;
@@ -1569,7 +2132,7 @@
         ctx.fillRect(-13, 3, 12, 6);
         ctx.fillStyle = flash ? '#3b82f6' : '#ef4444';
         ctx.fillRect(1, 3, 12, 6);
-      } else if (v.id === 'fire') {
+      } else if (v.id === 'fire' || v.id === 'ladder') {
         ctx.fillStyle = '#e2e8f0';
         ctx.fillRect(-7, -4, 14, 34);
         ctx.strokeStyle = '#64748b';
@@ -1586,16 +2149,27 @@
         ctx.fillRect(-4, -33, 8, 66);
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(-24, 28, 48, 7);
-      } else if (v.id === 'train') {
+      } else if (v.id === 'hsr') {
         ctx.fillStyle = '#fbbf24';
         ctx.fillRect(-18, -28, 36, 5);
         ctx.fillStyle = '#1e293b';
         ctx.beginPath(); ctx.arc(0, -20, 6, 0, Math.PI * 2); ctx.fill();
       } else {
-        ctx.fillStyle = v.accent;
-        ctx.beginPath();
-        ctx.roundRect(-12, 2, 24, 18, 4);
-        ctx.fill();
+        // 超跑：中間賽車條紋＋尾翼
+        ctx.fillStyle = v.stripe || v.accent;
+        ctx.fillRect(-5, -33, 10, 66);
+        if (v.kind === 'hyper' || v.kind === 'race') {
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(-24, 28, 48, 7);
+        }
+        if (v.num) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 12, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(v.num), 0, 12.5);
+        }
       }
     }
 
@@ -1730,11 +2304,21 @@
     rc.gameOver = true;
     stopRacingEngineSound();
     const d = Math.floor(rc.dist);
-    if (d > state.bestDist) state.bestDist = d;
+    if (d > state.bestDist) { state.bestDist = d; saveGarage(); }
     document.getElementById('rcFinalDist').textContent = d;
     document.getElementById('rcFinalStars').textContent = rc.stars;
     document.getElementById('rcBestText').textContent = `🏆 最高紀錄：${state.bestDist} 公尺`;
     rcGameOverEl.classList.add('show');
+
+    let sec = 4;
+    const cd = document.getElementById('rcBackCountdown');
+    cd.textContent = `${sec} 秒後回到珠算練習…`;
+    if (rcBackTimer) clearInterval(rcBackTimer);
+    rcBackTimer = setInterval(() => {
+      sec--;
+      if (sec <= 0) { backToPractice(); return; }
+      cd.textContent = `${sec} 秒後回到珠算練習…`;
+    }, 1000);
   }
 
   function drawRacingFrame(timeSec) {
@@ -1883,12 +2467,17 @@
   });
 
   document.getElementById('rcHornBtn').addEventListener('click', playHornSound);
-  document.getElementById('rcExitBtn').addEventListener('click', closeRacingGame);
-  document.getElementById('rcBackBtn').addEventListener('click', closeRacingGame);
-  document.getElementById('rcRetryBtn').addEventListener('click', () => {
-    resetRacingState();
-    startRacingEngineSound();
-  });
+  // 賽車結束（或中途離開）→ 直接回到珠算練習，並換一張新題目（賽車會再鎖起來）
+  let rcBackTimer = null;
+  function backToPractice() {
+    if (rcBackTimer) { clearInterval(rcBackTimer); rcBackTimer = null; }
+    rcGameOverEl.classList.remove('show');
+    closeRacingGame();
+    generateWorksheet();
+    document.getElementById('statusMsg').textContent = '✏️ 新的一張開始囉！10 題全部答對就能再玩賽車！';
+  }
+  document.getElementById('rcExitBtn').addEventListener('click', backToPractice);
+  document.getElementById('rcBackBtn').addEventListener('click', backToPractice);
 
   // ==============================
   // 渲染練習表（使用 CSS Grid 確保手寫格永遠寬敞）
@@ -2218,15 +2807,16 @@
       state.activeVehicle = state.unlockedCount - 1;
       winTitle.textContent = '🎉 整張 10 題全對，解鎖新車！';
       winDesc.textContent = '太棒了！上面車庫多了一台新車，點它就能出發去賽車躲障礙物喔！';
-      winEmoji.textContent = newCar.emoji;
+      winEmoji.src = carImgSrc(newCar);
       winName.textContent = newCar.name;
     } else {
       const cur = VEHICLES[state.activeVehicle];
       winTitle.textContent = '🏆 滿分抵達終點！';
-      winDesc.textContent = '車庫的 8 台車都收集滿了，你是珠心算小達人！';
-      winEmoji.textContent = cur.emoji;
+      winDesc.textContent = `車庫的 ${VEHICLES.length} 台車都收集滿了，你是珠心算小達人！`;
+      winEmoji.src = carImgSrc(cur);
       winName.textContent = cur.name;
     }
+    saveGarage();
     renderTopGarage();
     updateTrackUI();
     modal.classList.add('show');
@@ -2249,10 +2839,12 @@
 
   document.getElementById('newSheetBtn').addEventListener('click', generateWorksheet);
 
-  document.getElementById('nextSheetBtn').addEventListener('click', () => {
+  document.getElementById('playRaceBtn').addEventListener('click', () => {
     document.getElementById('winModal').classList.remove('show');
-    generateWorksheet();
+    document.getElementById('statusMsg').textContent = '🏁 整張完成！盡情賽車吧，玩完按「換題」寫下一張～';
+    openRacingGame(state.activeVehicle);
   });
+
 
   document.getElementById('soundBtn').addEventListener('click', (e) => {
     state.soundOn = !state.soundOn;
@@ -2268,6 +2860,816 @@
   });
 
   generateWorksheet();
+
+  // ==============================
+  // 注音寫字練習：比對引擎
+  // ==============================
+  const ZY_FONT = '"DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "TW-Kai", "Noto Serif CJK TC", "Microsoft JhengHei", serif';
+  const ZY_GLYPH_SCALE = 0.78; // 字大小 = 格子邊長 × 0.78（描寫提示與比對用同一個比例）
+  const ZY_N = 64;
+
+  function zyCanvas(n) {
+    const c = document.createElement('canvas');
+    c.width = n; c.height = n;
+    return c;
+  }
+
+  const ZY_TARGET_CACHE = {};
+  // 目標字的墨水點（0~1 座標，跟畫面上的描寫提示同位置同大小）
+  function zyTargetPoints(ch) {
+    if (ZY_TARGET_CACHE[ch]) return ZY_TARGET_CACHE[ch];
+    const n = 96;
+    const c = zyCanvas(n);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#000';
+    ctx.font = `${Math.round(n * ZY_GLYPH_SCALE)}px ${ZY_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ch, n / 2, n / 2);
+    const d = ctx.getImageData(0, 0, n, n).data;
+    const pts = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
+      if (d[(y * n + x) * 4 + 3] > 110) pts.push({ x: (x + 0.5) / n, y: (y + 0.5) / n });
+    ZY_TARGET_CACHE[ch] = pts;
+    return pts;
+  }
+
+  // 把筆畫每隔一小段取一個點
+  function zyStrokePoints(strokes, step = 0.008) {
+    const pts = [];
+    for (const st of strokes) {
+      if (!st.length) continue;
+      pts.push({ x: st[0].x, y: st[0].y });
+      for (let i = 1; i < st.length; i++) {
+        const a = st[i - 1], b = st[i];
+        const L = Math.hypot(b.x - a.x, b.y - a.y);
+        const k = Math.max(1, Math.ceil(L / step));
+        for (let j = 1; j <= k; j++) pts.push({ x: a.x + (b.x - a.x) * j / k, y: a.y + (b.y - a.y) * j / k });
+      }
+    }
+    return pts;
+  }
+
+  function zyBox(pts) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    return { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(x1 - x0, y1 - y0, 1e-3) };
+  }
+
+  function zyThin(pts, max) {
+    if (pts.length <= max) return pts;
+    const out = [], k = pts.length / max;
+    for (let i = 0; i < max; i++) out.push(pts[Math.floor(i * k)]);
+    return out;
+  }
+
+  function zyMeanNearest(A, B) {
+    let sum = 0;
+    for (const a of A) {
+      let best = Infinity;
+      for (const b of B) {
+        const dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
+        if (d < best) best = d;
+      }
+      sum += Math.sqrt(best);
+    }
+    return sum / A.length;
+  }
+
+  // 回傳 0~1 分數。trace=true：描寫（看實際位置）；false：自己寫（先對齊大小位置）
+  function zyScoreStrokes(strokes, ch, trace) {
+    let T = zyThin(zyTargetPoints(ch), 500);
+    let S = zyThin(zyStrokePoints(strokes), 400);
+    if (!T.length || S.length < 2) return 0;
+    const tb = zyBox(T);
+    if (trace) {
+      const norm = (p) => ({ x: (p.x - tb.cx) / tb.s, y: (p.y - tb.cy) / tb.s });
+      T = T.map(norm); S = S.map(norm);
+    } else {
+      const sb = zyBox(S);
+      T = T.map(p => ({ x: (p.x - tb.cx) / tb.s, y: (p.y - tb.cy) / tb.s }));
+      S = S.map(p => ({ x: (p.x - sb.cx) / sb.s, y: (p.y - sb.cy) / sb.s }));
+    }
+    const d = (zyMeanNearest(S, T) + zyMeanNearest(T, S)) / 2;
+    return Math.max(0, Math.min(1, 1 - d / ZY_DIST_ZERO));
+  }
+
+  const ZY_DIST_ZERO = 0.2;
+  function zyStarsFromScore(s) {
+    return s >= ZY_STAR3 ? 3 : s >= ZY_STAR2 ? 2 : s >= ZY_STAR1 ? 1 : 0;
+  }
+  const ZY_STAR3 = 0.72, ZY_STAR2 = 0.62, ZY_STAR1 = 0.52;
+
+  // ==============================
+  // 小蜜蜂射擊遊戲（原創）
+  // ==============================
+  const beeScreen = document.getElementById('beeScreen');
+  const beeCanvas = document.getElementById('beeCanvas');
+  const beeOverEl = document.getElementById('beeGameOver');
+  const bg = { active: false, over: false, animId: 0, w: 0, h: 0, dpr: 1, onDone: null };
+  let beeBestScore = 0;
+  try { beeBestScore = Number(localStorage.getItem('beeBestScore')) || 0; } catch (e) {}
+
+  function beeResize() {
+    const r = beeCanvas.getBoundingClientRect();
+    bg.dpr = window.devicePixelRatio || 1;
+    bg.w = r.width; bg.h = r.height;
+    beeCanvas.width = Math.round(r.width * bg.dpr);
+    beeCanvas.height = Math.round(r.height * bg.dpr);
+  }
+
+  function beeUnit() { return Math.max(26, Math.min(48, bg.w / 18)); }
+
+  function beeMakeWave() {
+    const u = beeUnit();
+    const cols = bg.w < 700 ? 6 : 8, rows = 4;
+    bg.cols = cols; bg.rows = rows;
+    bg.dx = u * 1.75; bg.dy = u * 1.45;
+    bg.fx0 = (bg.w - (cols - 1) * bg.dx) / 2;
+    bg.fy0 = u * 2.2;
+    bg.bees = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const hx = bg.fx0 + c * bg.dx, hy = bg.fy0 + r * bg.dy;
+      bg.bees.push({ r, c, x: hx, y: hy - bg.h, state: 'enter', delay: (r * cols + c) * 0.04, t: 0, big: r === 0, hp: r === 0 ? 2 : 1, hit: 0 });
+    }
+    bg.diveTimer = 2.5;
+    bg.banner = `第 ${bg.wave} 波！`;
+    bg.bannerT = 1.6;
+  }
+
+  function beeReset() {
+    beeResize();
+    bg.over = false;
+    bg.lives = 3; bg.score = 0; bg.wave = 1;
+    bg.px = bg.w / 2; bg.targetX = bg.px;
+    bg.bullets = []; bg.stings = []; bg.parts = [];
+    bg.shotT = 0; bg.invuln = 0; bg.time = 0; bg.left = false; bg.right = false;
+    bg.stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 2 + 0.5, v: Math.random() * 0.04 + 0.02 }));
+    beeMakeWave();
+    beeOverEl.classList.remove('show');
+    beeHUD();
+  }
+
+  function beeHUD() {
+    document.getElementById('beeLives').textContent = '💖'.repeat(Math.max(0, bg.lives)) || '—';
+    document.getElementById('beeScore').textContent = bg.score;
+    document.getElementById('beeWave').textContent = bg.wave;
+  }
+
+  function beeHome(b) {
+    const sway = Math.sin(bg.time * 0.9) * bg.dx * 0.45;
+    return { x: bg.fx0 + b.c * bg.dx + sway, y: bg.fy0 + b.r * bg.dy + Math.sin(bg.time * 2 + b.c) * 3 };
+  }
+
+  function beeBurst(x, y, color, n = 12) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 160;
+      bg.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.3, color });
+    }
+  }
+
+  function beeHitPlayer() {
+    if (bg.invuln > 0 || bg.over) return;
+    bg.lives--;
+    bg.invuln = 2;
+    beeBurst(bg.px, bg.h - beeUnit() * 1.6, '#f472b6', 18);
+    playTone(160, 'sawtooth', 0.25, 0, 0.12);
+    beeHUD();
+    if (bg.lives <= 0) beeGameOver();
+  }
+
+  function beeUpdate(dt) {
+    const u = beeUnit();
+    bg.time += dt;
+    for (const s of bg.stars) { s.y += s.v * dt; if (s.y > 1) { s.y = 0; s.x = Math.random(); } }
+    if (bg.bannerT > 0) bg.bannerT -= dt;
+    if (bg.over) return;
+
+    // 移動
+    const speed = bg.w * 0.9;
+    if (bg.left) bg.targetX = bg.px - speed * 0.12;
+    if (bg.right) bg.targetX = bg.px + speed * 0.12;
+    bg.targetX = Math.max(u, Math.min(bg.w - u, bg.targetX));
+    const diff = bg.targetX - bg.px;
+    bg.px += Math.sign(diff) * Math.min(Math.abs(diff), speed * dt);
+    const py = bg.h - u * 1.6;
+
+    // 自動發射
+    bg.shotT -= dt;
+    if (bg.shotT <= 0 && bg.bullets.length < 5) {
+      bg.bullets.push({ x: bg.px, y: py - u * 0.8 });
+      bg.shotT = 0.26;
+      playTone(880, 'square', 0.05, 0, 0.03);
+    }
+    for (const b of bg.bullets) b.y -= bg.h * 1.3 * dt;
+    bg.bullets = bg.bullets.filter(b => b.y > -20);
+
+    // 蜜蜂
+    const diveSpeed = 1 + (bg.wave - 1) * 0.18;
+    bg.diveTimer -= dt;
+    const homeBees = bg.bees.filter(b => b.state === 'home');
+    if (bg.diveTimer <= 0 && homeBees.length) {
+      const b = homeBees[Math.floor(Math.random() * homeBees.length)];
+      b.state = 'dive'; b.t = 0;
+      b.sx = b.x; b.sy = b.y; b.tx = bg.px;
+      bg.diveTimer = Math.max(0.8, 2.6 - bg.wave * 0.25) * (0.6 + Math.random() * 0.8);
+    }
+    for (const b of bg.bees) {
+      if (b.hit > 0) b.hit -= dt;
+      const home = beeHome(b);
+      if (b.state === 'enter') {
+        b.delay -= dt;
+        if (b.delay <= 0) {
+          b.x += (home.x - b.x) * Math.min(1, dt * 4);
+          b.y += (home.y - b.y) * Math.min(1, dt * 4);
+          if (Math.abs(home.y - b.y) < 2) b.state = 'home';
+        }
+      } else if (b.state === 'home') {
+        b.x = home.x; b.y = home.y;
+      } else if (b.state === 'dive') {
+        b.t += dt * 0.55 * diveSpeed;
+        const t = b.t;
+        // 先往旁邊繞一圈，再往小朋友的位置衝下去
+        const loop = Math.sin(t * Math.PI * 2) * bg.dx * 1.2 * (b.c < bg.cols / 2 ? -1 : 1);
+        b.x = b.sx + (b.tx - b.sx) * Math.min(1, t * 1.3) + loop * (1 - Math.min(1, t));
+        b.y = b.sy + (bg.h + u * 2 - b.sy) * (t * t * 0.9 + t * 0.1);
+        if (Math.random() < dt * 0.9 * diveSpeed) bg.stings.push({ x: b.x, y: b.y + u * 0.4 });
+        if (b.y > bg.h + u) { b.state = 'return'; b.x = home.x; b.y = -u * 2; }
+      } else if (b.state === 'return') {
+        b.x = home.x;
+        b.y += (home.y - b.y) * Math.min(1, dt * 2.5);
+        if (Math.abs(home.y - b.y) < 2) b.state = 'home';
+      }
+      if (b.state === 'home' && Math.random() < dt * 0.012 * bg.wave) bg.stings.push({ x: b.x, y: b.y + u * 0.4 });
+      // 撞到小朋友的飛船
+      if (b.state === 'dive' && Math.abs(b.x - bg.px) < u * 0.8 && Math.abs(b.y - py) < u * 0.8) {
+        b.hp = 0; beeBurst(b.x, b.y, '#facc15');
+        beeHitPlayer();
+      }
+    }
+
+    // 子彈打蜜蜂
+    for (const bl of bg.bullets) {
+      for (const b of bg.bees) {
+        if (b.hp <= 0 || b.state === 'enter') continue;
+        if (Math.abs(bl.x - b.x) < u * 0.6 && Math.abs(bl.y - b.y) < u * 0.5) {
+          bl.y = -999;
+          b.hp--; b.hit = 0.15;
+          if (b.hp <= 0) {
+            bg.score += (b.big ? 50 : 20) * (b.state === 'dive' ? 2 : 1);
+            beeBurst(b.x, b.y, b.big ? '#a855f7' : '#facc15');
+            playTone(520, 'triangle', 0.12, 0, 0.1);
+            playTone(780, 'triangle', 0.1, 0.06, 0.08);
+          } else {
+            playTone(330, 'square', 0.06, 0, 0.06);
+          }
+          beeHUD();
+          break;
+        }
+      }
+    }
+    bg.bees = bg.bees.filter(b => b.hp > 0);
+
+    // 蜂針
+    for (const s of bg.stings) {
+      s.y += bg.h * (0.32 + bg.wave * 0.03) * dt;
+      if (Math.abs(s.x - bg.px) < u * 0.55 && Math.abs(s.y - py) < u * 0.6) { s.y = bg.h + 99; beeHitPlayer(); }
+    }
+    bg.stings = bg.stings.filter(s => s.y < bg.h + 20);
+
+    for (const p of bg.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.life -= dt; }
+    bg.parts = bg.parts.filter(p => p.life > 0);
+    if (bg.invuln > 0) bg.invuln -= dt;
+
+    if (!bg.bees.length && !bg.over) {
+      bg.wave++;
+      bg.stings = [];
+      playWinSound();
+      beeMakeWave();
+      beeHUD();
+    }
+  }
+
+  function beeDrawBee(ctx, b, u) {
+    const s = u * 0.5, flap = Math.sin(bg.time * 30 + b.c) * 0.35;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    if (b.state === 'dive') ctx.rotate(Math.sin(bg.time * 8) * 0.25);
+    // 翅膀
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 1.5;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.rotate(side * (0.5 + flap));
+      ctx.beginPath();
+      ctx.ellipse(side * s * 0.55, -s * 0.7, s * 0.42, s * 0.7, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    // 身體
+    const main = b.hit > 0 ? '#ffffff' : (b.big ? '#c084fc' : '#facc15');
+    ctx.fillStyle = main;
+    ctx.beginPath(); ctx.ellipse(0, 0, s * 0.95, s * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(-s * 0.35, -s, s * 0.22, s * 2);
+    ctx.fillRect(s * 0.15, -s, s * 0.22, s * 2);
+    ctx.restore();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#1f2937';
+    ctx.beginPath(); ctx.ellipse(0, 0, s * 0.95, s * 0.75, 0, 0, Math.PI * 2); ctx.stroke();
+    // 臉（朝下看著小朋友）
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-s * 0.3, s * 0.2, s * 0.2, 0, Math.PI * 2); ctx.arc(s * 0.3, s * 0.2, s * 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111827';
+    ctx.beginPath(); ctx.arc(-s * 0.3, s * 0.26, s * 0.1, 0, Math.PI * 2); ctx.arc(s * 0.3, s * 0.26, s * 0.1, 0, Math.PI * 2); ctx.fill();
+    // 觸角
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-s * 0.3, -s * 0.6); ctx.lineTo(-s * 0.5, -s * 1.05); ctx.moveTo(s * 0.3, -s * 0.6); ctx.lineTo(s * 0.5, -s * 1.05); ctx.stroke();
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath(); ctx.arc(-s * 0.5, -s * 1.05, s * 0.1, 0, Math.PI * 2); ctx.arc(s * 0.5, -s * 1.05, s * 0.1, 0, Math.PI * 2); ctx.fill();
+    if (b.big) {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.moveTo(-s * 0.35, -s * 0.62); ctx.lineTo(-s * 0.2, -s * 0.95); ctx.lineTo(0, -s * 0.7); ctx.lineTo(s * 0.2, -s * 0.95); ctx.lineTo(s * 0.35, -s * 0.62); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function beeDrawShip(ctx, x, y, u) {
+    const s = u * 0.6;
+    ctx.save();
+    ctx.translate(x, y);
+    if (bg.invuln > 0 && Math.floor(bg.time * 12) % 2 === 0) ctx.globalAlpha = 0.35;
+    // 火焰
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.moveTo(-s * 0.3, s * 0.8); ctx.lineTo(0, s * (1.3 + Math.random() * 0.4)); ctx.lineTo(s * 0.3, s * 0.8); ctx.fill();
+    // 機翼
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.moveTo(-s * 0.4, 0); ctx.lineTo(-s * 1.1, s * 0.85); ctx.lineTo(-s * 0.35, s * 0.7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(s * 0.4, 0); ctx.lineTo(s * 1.1, s * 0.85); ctx.lineTo(s * 0.35, s * 0.7); ctx.fill();
+    // 機身
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 1.2);
+    ctx.quadraticCurveTo(s * 0.55, -s * 0.4, s * 0.42, s * 0.85);
+    ctx.lineTo(-s * 0.42, s * 0.85);
+    ctx.quadraticCurveTo(-s * 0.55, -s * 0.4, 0, -s * 1.2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(0, -s * 0.2, s * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function beeDraw() {
+    const ctx = beeCanvas.getContext('2d');
+    const u = beeUnit();
+    ctx.setTransform(bg.dpr, 0, 0, bg.dpr, 0, 0);
+    const grd = ctx.createLinearGradient(0, 0, 0, bg.h);
+    grd.addColorStop(0, '#0b1023'); grd.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, bg.w, bg.h);
+    for (const s of bg.stars) {
+      ctx.fillStyle = `rgba(255,255,255,${0.4 + s.s * 0.2})`;
+      ctx.fillRect(s.x * bg.w, s.y * bg.h, s.s, s.s);
+    }
+    ctx.fillStyle = '#fde047';
+    for (const b of bg.bullets) { ctx.beginPath(); ctx.roundRect(b.x - 3, b.y - 12, 6, 16, 3); ctx.fill(); }
+    ctx.fillStyle = '#fb7185';
+    for (const s of bg.stings) {
+      ctx.beginPath(); ctx.moveTo(s.x, s.y + 10); ctx.lineTo(s.x - 4, s.y - 6); ctx.lineTo(s.x + 4, s.y - 6); ctx.fill();
+    }
+    for (const b of bg.bees) beeDrawBee(ctx, b, u);
+    if (!bg.over || bg.lives > 0) beeDrawShip(ctx, bg.px, bg.h - u * 1.6, u);
+    for (const p of bg.parts) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (bg.bannerT > 0) {
+      ctx.globalAlpha = Math.min(1, bg.bannerT);
+      ctx.fillStyle = '#fde047';
+      ctx.font = `900 ${Math.round(u * 1.2)}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(bg.banner, bg.w / 2, bg.h * 0.55);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function beeLoop(now) {
+    if (!bg.active) return;
+    const dt = Math.min(0.05, (now - (bg.last || now)) / 1000);
+    bg.last = now;
+    beeUpdate(dt);
+    beeDraw();
+    bg.animId = requestAnimationFrame(beeLoop);
+  }
+
+  let beeBackTimer = null;
+  function beeGameOver() {
+    bg.over = true;
+    if (bg.score > beeBestScore) {
+      beeBestScore = bg.score;
+      try { localStorage.setItem('beeBestScore', String(beeBestScore)); } catch (e) {}
+    }
+    document.getElementById('beeFinalScore').textContent = bg.score;
+    document.getElementById('beeFinalWave').textContent = bg.wave;
+    document.getElementById('beeBestText').textContent = `🏆 最高分：${beeBestScore}`;
+    beeOverEl.classList.add('show');
+    let sec = 4;
+    const cd = document.getElementById('beeCountdown');
+    cd.textContent = `${sec} 秒後回到寫字練習…`;
+    if (beeBackTimer) clearInterval(beeBackTimer);
+    beeBackTimer = setInterval(() => {
+      sec--;
+      if (sec <= 0) { closeBeeGame(); return; }
+      cd.textContent = `${sec} 秒後回到寫字練習…`;
+    }, 1000);
+  }
+
+  function openBeeGame(onDone) {
+    bg.onDone = onDone;
+    bg.active = true;
+    beeScreen.classList.add('show');
+    requestAnimationFrame(() => {
+      beeReset();
+      bg.last = 0;
+      if (bg.animId) cancelAnimationFrame(bg.animId);
+      bg.animId = requestAnimationFrame(beeLoop);
+    });
+  }
+
+  function closeBeeGame() {
+    if (beeBackTimer) { clearInterval(beeBackTimer); beeBackTimer = null; }
+    bg.active = false;
+    if (bg.animId) cancelAnimationFrame(bg.animId);
+    beeOverEl.classList.remove('show');
+    beeScreen.classList.remove('show');
+    const cb = bg.onDone; bg.onDone = null;
+    if (cb) cb();
+  }
+
+  (function beeControls() {
+    const setX = (e) => {
+      const r = beeCanvas.getBoundingClientRect();
+      bg.targetX = e.clientX - r.left;
+    };
+    let dragging = false;
+    beeCanvas.addEventListener('pointerdown', (e) => {
+      if (!bg.active || bg.over) return;
+      e.preventDefault();
+      beeCanvas.setPointerCapture(e.pointerId);
+      dragging = true; setX(e);
+    });
+    beeCanvas.addEventListener('pointermove', (e) => { if (dragging) { e.preventDefault(); setX(e); } });
+    const stop = () => { dragging = false; };
+    beeCanvas.addEventListener('pointerup', stop);
+    beeCanvas.addEventListener('pointercancel', stop);
+    const hold = (id, key) => {
+      const btn = document.getElementById(id);
+      const on = (e) => { e.preventDefault(); bg[key] = true; btn.classList.add('pressed'); };
+      const off = (e) => { e.preventDefault(); bg[key] = false; btn.classList.remove('pressed'); };
+      btn.addEventListener('pointerdown', on);
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, off));
+    };
+    hold('beeLeft', 'left'); hold('beeRight', 'right');
+    window.addEventListener('keydown', (e) => {
+      if (!bg.active) return;
+      if (e.key === 'ArrowLeft') bg.left = true;
+      if (e.key === 'ArrowRight') bg.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') bg.left = false;
+      if (e.key === 'ArrowRight') bg.right = false;
+    });
+    document.getElementById('beeExitBtn').addEventListener('click', closeBeeGame);
+    document.getElementById('beeBackBtn').addEventListener('click', closeBeeGame);
+    window.addEventListener('resize', () => {
+      if (!bg.active) return;
+      const oldW = bg.w;
+      beeResize();
+      if (oldW) { bg.px *= bg.w / oldW; bg.targetX = bg.px; }
+      const u = beeUnit();
+      bg.dx = u * 1.75; bg.dy = u * 1.45; bg.fx0 = (bg.w - (bg.cols - 1) * bg.dx) / 2; bg.fy0 = u * 2.2;
+    });
+  })();
+
+  // ==============================
+  // 注音寫字練習：畫面
+  // ==============================
+  const ZY_LIST = [
+    ['ㄅ', '爸爸'], ['ㄆ', '葡萄'], ['ㄇ', '媽媽'], ['ㄈ', '飛機'], ['ㄉ', '弟弟'], ['ㄊ', '兔子'],
+    ['ㄋ', '牛奶'], ['ㄌ', '老虎'], ['ㄍ', '哥哥'], ['ㄎ', '蝌蚪'], ['ㄏ', '喝水'], ['ㄐ', '小雞'],
+    ['ㄑ', '氣球'], ['ㄒ', '西瓜'], ['ㄓ', '蜘蛛'], ['ㄔ', '吃飯'], ['ㄕ', '獅子'], ['ㄖ', '日出'],
+    ['ㄗ', '寫字'], ['ㄘ', '刺蝟'], ['ㄙ', '數字四'], ['ㄚ', '阿姨'], ['ㄛ', '公雞喔喔叫'], ['ㄜ', '白鵝'],
+    ['ㄝ', '椰子'], ['ㄞ', '愛心'], ['ㄟ', '杯子'], ['ㄠ', '小貓'], ['ㄡ', '海鷗'], ['ㄢ', '平安'],
+    ['ㄣ', '感恩'], ['ㄤ', '小羊'], ['ㄥ', '老鷹'], ['ㄦ', '耳朵'], ['ㄧ', '衣服'], ['ㄨ', '烏龜'], ['ㄩ', '小魚']
+  ];
+  const ZY_SAVE = 'zhuyinStars';
+  const zy = { idx: 0, pos: 0, mode: 'trace', strokes: [], best: {}, checked: false, round: [], done: [], roundStart: 0 };
+  try { zy.best = JSON.parse(localStorage.getItem(ZY_SAVE) || '{}') || {}; } catch (e) { zy.best = {}; }
+  try { zy.roundStart = Number(localStorage.getItem('zhuyinRoundStart')) || 0; } catch (e) {}
+
+  // 一回合 10 個注音（依順序往下輪），寫完 10 個就能玩小蜜蜂
+  function zyNewRound() {
+    zy.round = Array.from({ length: 10 }, (_, k) => (zy.roundStart + k) % ZY_LIST.length);
+    zy.done = new Array(10).fill(false);
+    zyGo(0);
+  }
+
+  function zyRoundComplete() {
+    return zy.done.length === 10 && zy.done.every(Boolean);
+  }
+
+  function zyUpdateRoundUI() {
+    const n = zy.done.filter(Boolean).length;
+    document.getElementById('zyProgress').textContent = n;
+    const btn = document.getElementById('zyBeeBtn');
+    const ok = zyRoundComplete();
+    btn.classList.toggle('locked', !ok);
+    btn.textContent = ok ? '🐝 小蜜蜂 GO！' : '🐝 小蜜蜂 🔒';
+  }
+
+  const zyCanvasEl = document.getElementById('zyCanvas');
+  const zyBoxEl = document.getElementById('zyBox');
+  const zyGuideEl = document.getElementById('zyGuide');
+  const zyResultEl = document.getElementById('zyResult');
+  const zyStampEl = document.getElementById('zyStamp');
+  zyGuideEl.style.fontFamily = ZY_FONT;
+  document.getElementById('zyBig').style.fontFamily = ZY_FONT;
+
+  function zySave() {
+    try { localStorage.setItem(ZY_SAVE, JSON.stringify(zy.best)); } catch (e) {}
+  }
+
+  function zyTotalStars() {
+    return Object.values(zy.best).reduce((a, b) => a + b, 0);
+  }
+
+  function zyStarText(n) {
+    return '⭐'.repeat(n) + '☆'.repeat(3 - n);
+  }
+
+  function zyRenderList() {
+    const wrap = document.getElementById('zyList');
+    wrap.innerHTML = '';
+    zy.round.forEach((li, k) => {
+      const [ch] = ZY_LIST[li];
+      const b = zy.best[ch] || 0;
+      const chip = document.createElement('div');
+      chip.className = `zy-chip ${k === zy.pos ? 'cur' : ''} ${zy.done[k] ? 'done' : ''}`;
+      chip.innerHTML = `<span class="n">${k + 1}</span><div class="c">${ch}</div><div class="s">${b ? '⭐'.repeat(b) : ''}</div>`;
+      chip.querySelector('.c').style.fontFamily = ZY_FONT;
+      chip.addEventListener('click', () => zyGo(k));
+      wrap.appendChild(chip);
+    });
+    document.getElementById('zyTotal').textContent = zyTotalStars();
+    zyUpdateRoundUI();
+  }
+
+  function zyRedraw() {
+    const ctx = zyCanvasEl.getContext('2d');
+    const w = zyCanvasEl.width, h = zyCanvasEl.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = Math.max(5, w * 0.04);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const st of zy.strokes) {
+      if (!st.length) continue;
+      ctx.beginPath();
+      ctx.moveTo(st[0].x * w, st[0].y * h);
+      if (st.length === 1) ctx.lineTo(st[0].x * w + 0.5, st[0].y * h + 0.5);
+      for (let i = 1; i < st.length - 1; i++) {
+        const mx = (st[i].x + st[i + 1].x) / 2 * w, my = (st[i].y + st[i + 1].y) / 2 * h;
+        ctx.quadraticCurveTo(st[i].x * w, st[i].y * h, mx, my);
+      }
+      if (st.length > 1) ctx.lineTo(st[st.length - 1].x * w, st[st.length - 1].y * h);
+      ctx.stroke();
+    }
+  }
+
+  function zyResize() {
+    const r = zyBoxEl.getBoundingClientRect();
+    if (r.width <= 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    zyCanvasEl.width = Math.round(r.width * dpr);
+    zyCanvasEl.height = Math.round(r.height * dpr);
+    zyGuideEl.style.fontSize = `${r.width * ZY_GLYPH_SCALE}px`;
+    zyRedraw();
+  }
+
+  function zyUpdateGuide() {
+    // 描寫模式一直顯示；自己寫模式只在檢查後顯示紅色對照
+    const showFree = zy.mode === 'free' && zy.checked;
+    zyGuideEl.style.display = zy.mode === 'trace' || showFree ? 'flex' : 'none';
+    zyGuideEl.style.color = showFree ? 'rgba(220, 38, 38, 0.22)' : '#cbd5e1';
+  }
+
+  function zyClear(msg) {
+    zyCancelAuto();
+    zyBoxEl.classList.remove('try-again');
+    zy.strokes = [];
+    zy.checked = false;
+    zyBoxEl.classList.remove('done-good');
+    zyStampEl.classList.remove('show');
+    zyUpdateGuide();
+    zyRedraw();
+    zyResultEl.textContent = msg || (zy.mode === 'trace' ? '照著淡淡的字描描看，停筆就會自動檢查！' : '不看提示，自己寫寫看，停筆就會自動檢查！');
+  }
+
+  function zyGo(k) {
+    zy.pos = (k + zy.round.length) % zy.round.length;
+    zy.idx = zy.round[zy.pos];
+    const [ch, word] = ZY_LIST[zy.idx];
+    zyGuideEl.textContent = ch;
+    document.getElementById('zyBig').textContent = ch;
+    document.getElementById('zyWord').textContent = `${word}的${ch}`;
+    document.getElementById('zyCount').textContent = `這回合第 ${zy.pos + 1}／10 個　最佳 ${zyStarText(zy.best[ch] || 0)}`;
+    zyClear();
+    zyRenderList();
+  }
+
+  function zySpeak() {
+    if (!('speechSynthesis' in window)) return;
+    const [ch, word] = ZY_LIST[zy.idx];
+    const u = new SpeechSynthesisUtterance(`${ch}，${word}的${ch}`);
+    u.lang = 'zh-TW';
+    u.rate = 0.8;
+    const voice = speechSynthesis.getVoices().find(v => /zh[-_]TW/i.test(v.lang));
+    if (voice) u.voice = voice;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+
+  // 停筆後自動判讀：答對 → 自動下一個；不像 → 再多等一下（可能還在寫下一筆），還是不像就自動清掉重寫
+  let zyAutoTimer = null;
+  const ZY_AUTO_WAIT = 1500;   // 停筆多久開始判讀（毫秒）
+  const ZY_FAIL_WAIT = 1500;   // 判讀不像時，再多等多久才算錯
+  function zyCancelAuto() {
+    if (zyAutoTimer) { clearTimeout(zyAutoTimer); zyAutoTimer = null; }
+  }
+
+  function zyCheck(isAuto) {
+    zyCancelAuto();
+    if (!zy.strokes.length) {
+      zyResultEl.textContent = '先在格子裡寫字喔！';
+      return;
+    }
+    if (zy.checked) return;
+    const [ch] = ZY_LIST[zy.idx];
+    let stars = 0;
+    if (zy.mode === 'trace') {
+      const s = zyScoreStrokes(zy.strokes, ch, true);
+      stars = s >= 0.85 ? 3 : s >= 0.78 ? 2 : s >= 0.70 ? 1 : 0;
+    } else {
+      const scores = ZY_LIST.map(([c]) => [c, zyScoreStrokes(zy.strokes, c, false)]).sort((a, b) => b[1] - a[1]);
+      const rank = scores.findIndex(([c]) => c === ch) + 1;
+      const s = scores[rank - 1][1];
+      const top = scores[0][1];
+      // 最像的就是這個字（或差一點點的第二名）才算過關，避免寫成別的字也被當對
+      if (s >= 0.55 && (rank === 1 || (rank === 2 && top - s <= 0.04))) {
+        stars = rank === 1 ? (s >= 0.75 ? 3 : 2) : 1;
+      }
+    }
+    if (stars === 0 && isAuto === 'first') {
+      zyAutoTimer = setTimeout(() => zyCheck('final'), ZY_FAIL_WAIT);
+      return;
+    }
+
+    zy.checked = true;
+    zyUpdateGuide();
+
+    if (stars > 0) {
+      playCorrectSound();
+      zyBoxEl.classList.add('done-good');
+      zyStampEl.textContent = stars === 3 ? '💮' : '👍';
+      zyStampEl.classList.add('show');
+      const praise = stars === 3 ? '寫得超漂亮！' : stars === 2 ? '寫得很好！' : '有寫出來了，再寫漂亮一點會更好！';
+      const tip = zy.mode === 'trace' && stars === 3 ? '下次試試「✍️ 自己寫」！' : '';
+      zyResultEl.textContent = `${zyStarText(stars)} ${praise}${tip}`;
+      if (stars > (zy.best[ch] || 0)) {
+        zy.best[ch] = stars;
+        zySave();
+      }
+      const wasComplete = zyRoundComplete();
+      zy.done[zy.pos] = true;
+      zyRenderList();
+      document.getElementById('zyCount').textContent = `這回合第 ${zy.pos + 1}／10 個　最佳 ${zyStarText(zy.best[ch] || 0)}`;
+      if (zyRoundComplete() && !wasComplete) {
+        zyResultEl.textContent = `${zyStarText(stars)} 10 個都寫完了！`;
+        setTimeout(() => {
+          playWinSound();
+          document.getElementById('zyWinModal').classList.add('show');
+        }, 900);
+      } else if (!zyRoundComplete()) {
+        const posNow = zy.pos;
+        zyAutoTimer = setTimeout(() => {
+          // 小朋友還停在這個字、而且沒有開始寫新的，才自動跳到下一個還沒寫的
+          if (zy.pos !== posNow || !zy.checked) return;
+          const next = zy.done.findIndex((d, k) => !d && k > posNow);
+          zyGo(next !== -1 ? next : zy.done.findIndex(d => !d));
+        }, 1300);
+      }
+    } else {
+      playWrongSound();
+      zyBoxEl.classList.add('try-again');
+      zyResultEl.textContent = zy.mode === 'trace'
+        ? '🤔 要沿著淡淡的字描喔，再寫一次！'
+        : '🤔 不太像喔，看一下紅色淡淡的正確寫法，再寫一次！';
+      // 讓小朋友看一下（自己寫模式會顯示紅色正確寫法），然後自動清掉重寫
+      const strokesNow = zy.strokes;
+      zyAutoTimer = setTimeout(() => {
+        if (zy.strokes !== strokesNow) return;
+        zyClear(zy.mode === 'trace' ? '✏️ 再描一次看看！' : '✏️ 再寫一次看看！');
+      }, zy.mode === 'free' ? 2200 : 1400);
+    }
+  }
+
+  (function zySetupDrawing() {
+    let drawing = false, cur = null;
+    const pt = (e) => {
+      const r = zyCanvasEl.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    };
+    zyCanvasEl.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      zyCancelAuto();
+      if (zy.checked) zyClear('');
+      else if (zyResultEl.textContent.startsWith('先在格子')) zyResultEl.textContent = '';
+      zyCanvasEl.setPointerCapture(e.pointerId);
+      drawing = true;
+      cur = [pt(e)];
+      zy.strokes.push(cur);
+      zyRedraw();
+    });
+    zyCanvasEl.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      cur.push(pt(e));
+      zyRedraw();
+    });
+    const end = () => {
+      if (!drawing) return;
+      drawing = false; cur = null;
+      zyCancelAuto();
+      zyAutoTimer = setTimeout(() => zyCheck('first'), ZY_AUTO_WAIT);
+    };
+    zyCanvasEl.addEventListener('pointerup', end);
+    zyCanvasEl.addEventListener('pointercancel', end);
+  })();
+
+  function zyStartBee() {
+    if (!zyRoundComplete()) {
+      playWrongSound();
+      const left = zy.done.filter(d => !d).length;
+      document.getElementById('zyStatus').textContent = `🔒 還有 ${left} 個沒寫完，10 個都寫完才能玩小蜜蜂喔！`;
+      const k = zy.done.findIndex(d => !d);
+      if (k !== -1 && k !== zy.pos) zyGo(k);
+      return;
+    }
+    document.getElementById('zyWinModal').classList.remove('show');
+    openBeeGame(() => {
+      // 玩完回到寫字練習，換下一組 10 個注音
+      zy.roundStart = (zy.roundStart + 10) % ZY_LIST.length;
+      try { localStorage.setItem('zhuyinRoundStart', String(zy.roundStart)); } catch (e) {}
+      zyNewRound();
+      document.getElementById('zyStatus').textContent = '✏️ 新的 10 個注音來囉！寫完就能再玩小蜜蜂！';
+    });
+  }
+  document.getElementById('zyBeeBtn').addEventListener('click', zyStartBee);
+  document.getElementById('zyPlayBeeBtn').addEventListener('click', zyStartBee);
+
+  document.getElementById('zyClear').addEventListener('click', () => zyClear());
+  document.getElementById('zyCheck').addEventListener('click', () => zyCheck('manual'));
+  document.getElementById('zySpeak').addEventListener('click', zySpeak);
+  document.getElementById('zyPrev').addEventListener('click', () => zyGo(zy.pos - 1));
+  document.getElementById('zyNext').addEventListener('click', () => zyGo(zy.pos + 1));
+  document.querySelectorAll('[data-zymode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      zy.mode = btn.dataset.zymode;
+      document.querySelectorAll('[data-zymode]').forEach(b => b.classList.toggle('active', b === btn));
+      zyClear();
+    });
+  });
+
+  // 分頁切換
+  function switchTab(tab) {
+    document.body.classList.toggle('tab-zhuyin', tab === 'zhuyin');
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    try { localStorage.setItem('activeTab', tab); } catch (e) {}
+    requestAnimationFrame(() => {
+      if (tab === 'zhuyin') zyResize();
+      else resizeAllCanvases();
+    });
+  }
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  window.addEventListener('resize', () => requestAnimationFrame(zyResize));
+
+  zyNewRound();
+  let savedTab = 'abacus';
+  try { savedTab = localStorage.getItem('activeTab') || 'abacus'; } catch (e) {}
+  switchTab(savedTab);
 </script>
 
 </body>
